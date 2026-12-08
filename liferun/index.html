@@ -376,7 +376,8 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 /* ================= state ================= */
 const DEFRULES=()=>[['vs code|visual studio|cursor|xcode|terminal|iterm|warp|github|figma|android studio|pycharm|intellij|localhost|stack overflow','proj'],['matlab|rstudio|microsoft word|excel|powerpoint|pages|keynote|notion|obsidian|goodnotes|notability|onenote|zotero|jupyter|blackboard|moodle|canvas|overleaf|lecture|desmos|wolfram','study'],['slack|zoom|teams|outlook|mail|gmail|linear|hubspot|aevix','work'],['udemy|coursera|codecademy|datacamp|linkedin learning','skills'],['youtube|netflix|spotify|music|apple tv|twitch|steam|tiktok|reddit|prime video|disney','fun'],['messages|whatsapp|discord|telegram|facetime|instagram|snapchat','social']];
 const DEFAUTO=()=>({cal:1,shifts:1,rt:1,mail:0,phone:0,pc:0,bridge:'',seen:{},loc:{},skip:{},rules:DEFRULES(),from:today(),last:null,lastIds:null,lastMail:''});
-const DEF=()=>({v:2,auto:DEFAUTO(),upd:0,set:{name:'Player',goal:240,sound:true,music:false,voice:true},acts:DEFACTS(),groups:GROUPS.slice(),places:DEFPLACES(),trackers:DEFTRACK(),tasks:[],routines:[],run:null,here:null,trip:null,lastAct:'study',xp:0,badges:{},rec:{},oracle:null,plan:null,story:{seen:{}},mlist:[],days:{}});
+const DEFPH=()=>({back:1,dir:'~/Pictures/Life Run',slim:0});
+const DEF=()=>({v:2,auto:DEFAUTO(),upd:0,set:{name:'Player',goal:240,sound:true,music:false,voice:true},acts:DEFACTS(),groups:GROUPS.slice(),places:DEFPLACES(),trackers:DEFTRACK(),tasks:[],routines:[],run:null,here:null,trip:null,lastAct:'study',xp:0,badges:{},rec:{},oracle:null,plan:null,story:{seen:{}},mlist:[],days:{},photos:DEFPH()});
 const NEWM=()=>({upd:0,logs:[],done:[],ci:{},tests:[],ko:{},trips:[],stays:[],tr:{},money:[],ph:[]});
 function normS(s){
   s=s||{};
@@ -384,7 +385,7 @@ function normS(s){
   const d=DEF();s=Object.assign(d,s);s.set=Object.assign(DEF().set,s.set||{});
   for(const k of ['tasks','routines','mlist','acts','places','trackers'])s[k]=Array.isArray(s[k])?s[k]:[];
   if(!s.acts.length)s.acts=DEFACTS();if(!s.places.length)s.places=DEFPLACES();if(!Array.isArray(s.groups)||s.groups.length!==8)s.groups=GROUPS.slice();
-  for(const k of ['badges','rec','days'])s[k]=s[k]||{};s.story=s.story||{seen:{}};s.story.seen=s.story.seen||{};s.auto=Object.assign(DEFAUTO(),s.auto||{});for(const k of ['seen','loc','skip'])s.auto[k]=s.auto[k]||{};if(!Array.isArray(s.auto.rules))s.auto.rules=DEFRULES();return s}
+  for(const k of ['badges','rec','days'])s[k]=s[k]||{};s.story=s.story||{seen:{}};s.story.seen=s.story.seen||{};s.auto=Object.assign(DEFAUTO(),s.auto||{});for(const k of ['seen','loc','skip'])s.auto[k]=s.auto[k]||{};if(!Array.isArray(s.auto.rules))s.auto.rules=DEFRULES();s.photos=Object.assign(DEFPH(),s.photos||{});return s}
 function normM(m){m=Object.assign(NEWM(),m||{});for(const k of ['logs','done','tests','trips','stays','money','ph'])m[k]=Array.isArray(m[k])?m[k]:[];for(const k of ['ci','ko','tr'])m[k]=m[k]||{};return m}
 let S=DEF(),M={},demo=false,fresh=false;
 const modeOf=id=>(MODES.find(m=>m[0]===id)||['','?'])[1];
@@ -415,7 +416,7 @@ async function flush(){
   writing=false;if(dirtyMain||dirtyM.size)wt=setTimeout(flush,2000);const el=$('sync');if(el)el.textContent=syncMsg;
 }
 const withTimeout=(p,ms=10000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej('timeout'),ms))]);
-let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=null,autoBusy=false,syncDone=false,calAutoAt=0,lastAuto=0;const tipEl=$('tip');
+let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=null,autoBusy=false,syncDone=false,calAutoAt=0,lastAuto=0,plat='',fsOK=false,phBusy=false,phUsage=null,phAsk=false,lastPh=0;const tipEl=$('tip');
 (async()=>{
   try{
     if(!window.claude||!claude.use)return;
@@ -439,7 +440,7 @@ let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=nul
       }else if((S.upd||0)>(d.upd||0)){dirtyMain=true;Object.keys(M).forEach(y=>dirtyM.add(y));flush()}
     }else if(!snap.metadata||!snap.metadata.fromCache){if(!demo&&S.upd){dirtyMain=true;Object.keys(M).forEach(y=>dirtyM.add(y));flush()}}
     fresh=false;syncMsg=demo?'Signed in · start your own run to save':'Synced to your account';const el=$('sync');if(el)el.textContent=syncMsg;
-  }catch(e){}finally{syncDone=true;setTimeout(()=>autopilot(),0)}
+  }catch(e){}finally{syncDone=true;setTimeout(()=>{autopilot();photoSync()},0)}
 })();
 function rerender(){if(!ov&&!dlgState)render()}
 /* ================= sound + chiptune ================= */
@@ -958,7 +959,7 @@ function meView(){
       <form id="newTr" class="crow"><input type="text" id="ntName" maxlength="20" placeholder="e.g. Prayer, Weight, Pages read"><select id="ntType" style="flex:0 1 110px"><option value="num">Number</option><option value="count">Counter</option><option value="yn">Yes/no</option></select><input type="text" id="ntUnit" maxlength="10" placeholder="unit" style="flex:0 1 70px"><button class="btn sm" type="submit">ADD</button></form></details>
     <details class="more"><summary>GROUP NAMES</summary>${S.groups.map((g,i)=>`<div class="crow"><span class="sw" style="background:${col(i)};width:16px;height:16px"></span><input type="text" data-grpn="${i}" value="${esc(g)}" maxlength="14" aria-label="Group name"></div>`).join('')}</details>
     <div class="crow" style="margin-top:12px"><button class="pill" type="button" id="voiceSet" aria-pressed="${!!S.set.voice}">${S.set.voice?'STORY VOICE ON':'STORY VOICE OFF'}</button><button class="pill" type="button" id="musSet" aria-pressed="${!!S.set.music}">${S.set.music?'MUSIC ON':'MUSIC OFF'}</button></div></section>
-  ${autoBox()}${deskBox()}
+  ${autoBox()}${photoBox()}${deskBox()}
   <section class="box"><div class="h2">YOUR DATA</div><p class="muted" style="margin:0">${demo?'You are looking at demo data.':'Saved on this device and, when signed in, to your Claude account so it follows you between devices. Only you can see it.'}</p>
     ${dl?`<div class="row3"><button class="btn alt" type="button" data-exp="csv">TIME CSV</button><button class="btn alt" type="button" data-exp="tasks">TASKS CSV</button><button class="btn alt" type="button" data-exp="money">MONEY CSV</button><button class="btn alt" type="button" data-exp="days">DAILY CSV</button></div><button class="btn alt wide" type="button" data-exp="json" style="margin-top:8px">FULL BACKUP</button>`:'<p class="muted">Open in Claude to download your data as CSV or a backup file.</p>'}
     <label class="btn alt wide" style="margin-top:8px;position:relative;overflow:hidden">RESTORE BACKUP<input type="file" accept="application/json,.json" id="importF" style="position:absolute;inset:0;opacity:0"></label>
@@ -1054,8 +1055,8 @@ function phoneHelp(){return `<details class="more"><summary>SET UP YOUR IPHONE (
   <table class="tab"><thead><tr><th>When</th><th>Event title</th></tr></thead><tbody>${PHONE_ROWS.map(r=>`<tr><td style="white-space:normal">${esc(r[0])}</td><td style="white-space:normal;text-align:left">${esc(r[1])}</td></tr>`).join('')}</tbody></table>
   <p class="muted">Use the place names from the Places list; a new name is added for you. For steps, use Find Health Samples (Steps, today), then Calculate Statistics (Sum), then put the result in the title. Any daily number works the same way: "LR water 6", "LR sleep 7.5". Words in [brackets] are Shortcuts variables. Screen Time can't be read by Shortcuts, so that one stays manual. On Android, an automation app such as MacroDroid can add the same events.</p></details>`}
 function pcSection(){
-  if(!desk||!desk.childProcess)return `<p class="muted" style="margin:12px 0 0">Mac tracking: install Life Run as a desktop app on your Mac, then turn it on from there. It logs which apps and sites you use (uni, projects, YouTube…) without a timer.</p>`;
-  return `<div class="crow" style="justify-content:space-between;flex-wrap:nowrap;margin-top:12px"><span style="flex:1">Track this Mac: the app or site in front, once a minute, while you're active${pcState&&pcState!=='on'?` <span class="muted">(${esc(pcState)})</span>`:''}</span><button class="pill" type="button" id="${pcT?'pcOff':'pcOn'}" aria-pressed="${!!pcT}">${pcT?'ON':'OFF'}</button></div>${pcT?'<p class="muted" style="margin:4px 0 0">Window titles stay on this computer; only times and app names are saved. Keep the app running (turn on the menu bar item below so closing the window only hides it).</p>':''}`}
+  if(!desk||!desk.childProcess)return `<p class="muted" style="margin:12px 0 0">Computer tracking: install Life Run as a desktop app on your Mac or Windows laptop, then turn it on from there. It logs which apps and sites you use (uni, projects, YouTube…) without a timer.</p>`;
+  return `<div class="crow" style="justify-content:space-between;flex-wrap:nowrap;margin-top:12px"><span style="flex:1">Track this computer: the app or site in front, once a minute, while you're active${pcState&&pcState!=='on'?` <span class="muted">(${esc(pcState)})</span>`:''}</span><button class="pill" type="button" id="${pcT?'pcOff':'pcOn'}" aria-pressed="${!!pcT}">${pcT?'ON':'OFF'}</button></div>${pcT?`<p class="muted" style="margin:4px 0 0">Window titles stay on this computer; only times and app names are saved. ${plat==='win32'?'Keep the app open or minimised while you work: closing its window stops tracking.':'Keep the app running (turn on the menu bar item below so closing the window only hides it).'}</p>`:''}`}
 function autoBox(){const A=S.auto,row=(k,l,ok=true)=>`<div class="crow" style="justify-content:space-between;flex-wrap:nowrap"><span style="flex:1">${l}</span><button class="pill" type="button" data-auto="${k}" aria-pressed="${!!A[k]&&ok}" ${ok?'':'disabled'}>${A[k]&&ok?'ON':'OFF'}</button></div>`;
   if(A.phone&&mcpNS)loadCals();
   return `<section class="box"><div class="h2">AUTOPILOT <small>less typing</small></div><p class="muted" style="margin:0">Life Run fills in what it can by itself whenever it's open. Everything it adds is marked "auto", and you can undo a run.</p>
@@ -1069,24 +1070,59 @@ function autoBox(){const A=S.auto,row=(k,l,ok=true)=>`<div class="crow" style="j
   ${pcSection()}
   <div class="row3"><button class="btn" type="button" id="autoRun" ${autoBusy?'disabled':''}>${autoBusy?'RUNNING…':'RUN NOW'}</button>${A.lastIds?'<button class="btn alt" type="button" id="autoUndo">UNDO LAST RUN</button>':''}</div>
   ${A.last?`<p class="muted" style="margin:8px 0 0">Last run ${dLabel(ymd(new Date(A.last.at)))}, ${hm(A.last.at)}: ${esc(A.last.msg||'nothing new')}</p>`:''}
-  <details class="more"><summary>WHICH APPS AND SITES COUNT AS WHAT</summary><p class="muted">For Mac tracking. If an app name or browser tab title contains any of these words (separate them with |), that time counts as the activity. Everything else isn't logged but still adds to Computer time.</p>
+  <details class="more"><summary>WHICH APPS AND SITES COUNT AS WHAT</summary><p class="muted">For computer tracking. If an app name or window or browser tab title contains any of these words (separate them with |), that time counts as the activity. Everything else isn't logged but still adds to Computer time.</p>
   ${A.rules.map((r,i)=>`<div class="crow"><input type="text" data-rulew="${i}" value="${esc(r[0])}" aria-label="Words"><select data-rulea="${i}" aria-label="Activity" style="flex:0 1 130px">${actOpts(r[1])}</select><button class="pill" type="button" data-ruledel="${i}" aria-label="Delete rule">✕</button></div>`).join('')}<button class="linkbtn" type="button" id="ruleAdd">+ Add a rule</button></details></section>`}
-/* Mac tracking (desktop app with full access) */
+/* Computer tracking, Mac and Windows (desktop app with full access) */
 let pcT=null,pcCur=null,pcAcc=0,pcLastCommit=Date.now(),pcState='';
 const BROWSERS={'Google Chrome':'title of active tab of front window','Brave Browser':'title of active tab of front window','Microsoft Edge':'title of active tab of front window','Arc':'title of active tab of front window','Safari':'name of front document'};
 const reEsc=x=>x.replace(/[.*+?^${}()[\]\\]/g,'\\$&');
 function appAct(str){for(const [w,a] of S.auto.rules){const words=String(w||'').split('|').map(x=>x.trim()).filter(Boolean);if(!words.length||!S.acts.some(x=>x.id===a))continue;if(new RegExp('\\b('+words.map(reEsc).join('|')+')','i').test(str))return a}return null}
-async function startPC(){if(!desk||!desk.childProcess||pcT)return;let plat='';try{plat=await desk.os.platform()}catch(e){}
-  if(plat!=='darwin'){pcState='works on a Mac for now';rerender();return}pcState='on';pcT=setInterval(pcTick,60000);pcTick();rerender()}
-function stopPC(){clearInterval(pcT);pcT=null;pcFlush();pcState='';rerender()}
+const WINPS=`$ErrorActionPreference='SilentlyContinue'
+[Console]::OutputEncoding=[System.Text.Encoding]::UTF8
+Add-Type @"
+using System;using System.Runtime.InteropServices;using System.Text;
+public class LRW{
+[StructLayout(LayoutKind.Sequential)] public struct LII{public uint cbSize;public uint dwTime;}
+[DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LII p);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
+public static uint Idle(){LII l=new LII();l.cbSize=(uint)Marshal.SizeOf(l);GetLastInputInfo(ref l);return unchecked((uint)Environment.TickCount-l.dwTime)/1000;}
+}
+"@
+while($true){
+$h=[LRW]::GetForegroundWindow();$sb=New-Object System.Text.StringBuilder 512;[void][LRW]::GetWindowText($h,$sb,512)
+$fp=[uint32]0;[void][LRW]::GetWindowThreadProcessId($h,[ref]$fp)
+$n='';$d='';try{$p=Get-Process -Id $fp;$n=$p.ProcessName;$d=$p.Description}catch{}
+[Console]::Out.WriteLine((@{i=[LRW]::Idle();n=$n;d=$d;t=$sb.ToString()}|ConvertTo-Json -Compress));[Console]::Out.Flush()
+Start-Sleep -Seconds 60
+}`;
+const b64u16=t=>{let b='';for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);b+=String.fromCharCode(c&255,c>>8)}return btoa(b)};
+let pcProc=null,pcRetry=0;
+async function getPlat(){if(!plat&&desk&&desk.os)try{plat=await desk.os.platform()}catch(e){}return plat}
+async function startPC(){if(!desk||!desk.childProcess||pcT)return;await getPlat();
+  if(plat==='darwin'){pcState='on';pcT=setInterval(pcTick,60000);pcTick();rerender();return}
+  if(plat==='win32'){pcState='on';pcT=true;winSpawn();rerender();return}
+  pcState='works on Mac and Windows';rerender()}
+function winSpawn(){let buf='';
+  try{pcProc=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-EncodedCommand',b64u16(WINPS)])}catch(e){pcState='paused: '+String(e&&e.message||e).slice(0,40);pcT=null;rerender();return}
+  const me=pcProc;
+  pcProc.stdout.on('data',ch=>{buf+=ch;let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line||line[0]!=='{')continue;
+    try{const o=JSON.parse(line),nm=String(o.d||o.n||'').trim();pcRetry=0;pcSample(+o.i||0,nm,nm+' '+String(o.t||''))}catch(e){}}});
+  pcProc.on('error',e=>{if(pcProc===me){pcState='paused: '+String(e&&e.message||e).slice(0,40);rerender()}});
+  pcProc.on('exit',()=>{if(pcProc!==me)return;pcProc=null;if(pcT&&pcRetry<5){pcRetry++;setTimeout(()=>{if(pcT&&!pcProc)winSpawn()},60000)}else if(pcT){pcState='stopped, turn it off and on';rerender()}})}
+function stopPC(){if(pcT&&pcT!==true)clearInterval(pcT);pcT=null;const p=pcProc;pcProc=null;if(p)p.kill().catch(()=>{});pcFlush();pcState='';rerender()}
 async function pcTick(){try{
   const r=await desk.childProcess.exec(`ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000000); exit}'; lsappinfo info -only name "$(lsappinfo front)"`,{timeout:8000});
-  const idle=parseInt(r.stdout.split('\n')[0],10)||0,nm=(r.stdout.match(/"(?:LSDisplayName|name)"\s*=\s*"([^"]+)"/)||[])[1]||'',now=Date.now();
-  if(idle<180&&nm){let key=nm;if(BROWSERS[nm]){try{const t=await desk.childProcess.exec(`osascript -e 'tell application "${nm}" to get ${BROWSERS[nm]}'`,{timeout:4000});if(t.stdout)key=nm+' '+t.stdout.trim()}catch(e){}}
-    pcAcc++;const act=S.run||demo?null:appAct(key);
-    if(act){if(!(pcCur&&pcCur.act===act&&now-pcCur.last<=200000))pcCur={act,s:now-60000,last:now,id:null,apps:{}};pcCur.last=now;pcCur.apps[nm]=(pcCur.apps[nm]||0)+1;if(pcCur.last-pcCur.s>=5*60000)pcUpsert()}}
-  if(now-pcLastCommit>=5*60000)pcFlush();
+  const idle=parseInt(r.stdout.split('\n')[0],10)||0,nm=(r.stdout.match(/"(?:LSDisplayName|name)"\s*=\s*"([^"]+)"/)||[])[1]||'';
+  let key=nm;if(idle<180&&BROWSERS[nm]){try{const t=await desk.childProcess.exec(`osascript -e 'tell application "${nm}" to get ${BROWSERS[nm]}'`,{timeout:4000});if(t.stdout)key=nm+' '+t.stdout.trim()}catch(e){}}
+  pcSample(idle,nm,key);
 }catch(e){pcState='paused: '+String(e&&e.message||e).slice(0,40)}}
+/* one sample a minute: idle seconds, app name, app name + window/tab title */
+function pcSample(idle,nm,key){const now=Date.now();
+  if(idle<180&&nm){pcAcc++;const act=S.run||demo?null:appAct(key);
+    if(act){if(!(pcCur&&pcCur.act===act&&now-pcCur.last<=200000))pcCur={act,s:now-60000,last:now,id:null,apps:{}};pcCur.last=now;pcCur.apps[nm]=(pcCur.apps[nm]||0)+1;if(pcCur.last-pcCur.s>=5*60000)pcUpsert()}}
+  if(now-pcLastCommit>=5*60000)pcFlush()}
 function pcUpsert(){const c=pcCur,top=Object.entries(c.apps).sort((a,b)=>b[1]-a[1])[0][0];let L=null;
   if(c.id)for(const y in M){L=M[y].logs.find(x=>x.id===c.id);if(L)break}
   if(!L){const prev=collect('logs',today(),today()).filter(l=>l.auto==='pc'&&l.c===c.act&&c.s-l.e<5*60000&&c.s>=l.s).pop();if(prev){L=prev;c.s=prev.s}else{L={id:uid(),c:c.act,l:'',t:null,s:c.s,e:c.last,auto:'pc'};pushLog(L)}c.id=L.id}
@@ -1096,7 +1132,7 @@ addEventListener('pagehide',()=>{if(pcT)pcFlush()});
 /* ================= desktop app ================= */
 let deskState=null,hotkeyOn=false;
 async function setupDesktop(){if(!desk)return;try{deskState=desk.install&&desk.install.state?await desk.install.state():null}catch(e){}
-  if(desk.globalShortcut){try{desk.app.dock.setIcon(drawIcon()).catch(()=>{})}catch(e){}try{const p=await desk.permissions.state();if(p&&p.shortcuts==='granted')await enableDesk(true);if(p&&p['full-access']==='granted'&&S.auto.pc&&!demo)startPC()}catch(e){}}rerender()}
+  if(desk.globalShortcut){try{desk.app.dock.setIcon(drawIcon()).catch(()=>{})}catch(e){}try{const p=await desk.permissions.state();if(p&&p.shortcuts==='granted')await enableDesk(true);await getPlat();if(p&&p['full-access']==='granted'&&desk.fs){fsOK=true;if(syncDone)photoSync()}if(p&&p['full-access']==='granted'&&S.auto.pc&&!demo)startPC()}catch(e){}}rerender()}
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#1c2547';g.fillRect(0,0,256,256);g.fillStyle='#5cf2c2';g.fillRect(16,16,224,224);g.fillStyle='#12182e';g.fillRect(28,28,200,200);SP.hero.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=BASEPAL[ch];g.fillRect(56+x*12,44+y*12,12,12)}}));return c.toDataURL('image/png')}
 function hotkeyToggle(){if(S.run)stopRun();else startRun(S.lastAct||'study',null,null,0);try{desk.notification.show({body:S.run?'Timer started: '+actOf(S.run.c).n:'Timer stopped and logged'}).catch(()=>{})}catch(e){}}
 async function enableDesk(silent){if(!desk||!desk.globalShortcut)return;
@@ -1104,7 +1140,7 @@ async function enableDesk(silent){if(!desk||!desk.globalShortcut)return;
     hotkeyOn=!!(await desk.globalShortcut.register('Alt+Shift+L',hotkeyToggle))||true;
     updateTray();if(!silent)toast('HOTKEY ALT+SHIFT+L READY')}catch(e){hotkeyOn=false;if(!silent)toast('DESKTOP PERMISSION REFUSED')}rerender()}
 function updateTray(){if(!desk||!desk.tray||!hotkeyOn)return;const r=S.run;try{desk.tray.set({title:r?actOf(r.c).n.slice(0,10)+' '+clk(Date.now()-r.s).slice(0,-3):'Life Run',menu:[{label:r?'Stop and log':'Start '+actOf(S.lastAct||'study').n,click:hotkeyToggle}]}).catch(()=>{})}catch(e){}}
-function deskBox(){if(!desk)return '';if(desk.globalShortcut)return `<section class="box"><div class="h2">DESKTOP APP</div><p class="muted" style="margin:0">${hotkeyOn?'Alt+Shift+L starts or stops the timer from anywhere. The menu bar shows what you\'re tracking.':'Turn on a global hotkey (Alt+Shift+L) to start and stop the timer from anywhere, plus a menu bar timer.'}</p>${hotkeyOn?'':'<button class="btn wide" type="button" id="deskOn" style="margin-top:10px">TURN ON HOTKEY + MENU BAR</button>'}</section>`;
+function deskBox(){if(!desk)return '';if(desk.globalShortcut)return `<section class="box"><div class="h2">DESKTOP APP</div><p class="muted" style="margin:0">${hotkeyOn?'Alt+Shift+L starts or stops the timer from anywhere. The '+(plat==='win32'?'tray icon':'menu bar')+' shows what you\'re tracking.':'Turn on a global hotkey (Alt+Shift+L) to start and stop the timer from anywhere, plus a '+(plat==='win32'?'system tray':'menu bar')+' timer.'}</p>${hotkeyOn?'':'<button class="btn wide" type="button" id="deskOn" style="margin-top:10px">TURN ON HOTKEY + '+(plat==='win32'?'TRAY':'MENU BAR')+'</button>'}</section>`;
   if(deskState==='available')return `<section class="box"><div class="h2">DESKTOP APP</div><p class="muted" style="margin:0">Install Life Run as its own app with a hotkey (Alt+Shift+L) to start and stop the timer from anywhere.</p><button class="btn wide" type="button" id="deskInstall" style="margin-top:10px">INSTALL AS APP</button></section>`;
   if(deskState==='installed'&&desk.install&&desk.install.open)return `<section class="box"><div class="h2">DESKTOP APP</div><p class="muted" style="margin:0">Life Run is installed on this computer.</p><button class="btn wide" type="button" id="deskOpen" style="margin-top:10px">OPEN THE APP</button></section>`;return ''}
 /* ================= export ================= */
@@ -1128,9 +1164,49 @@ async function stampImage(file,ts,label){
 async function savePhoto(file,ds,taskId){
   if(!file||!assetsNS)return;if(demo){toast('START YOUR OWN RUN TO SAVE PHOTOS');return}
   const ts=ds===today()?Date.now():atT(ds,'12:00'),t=taskId?findTask(taskId):null,cap=t?t.t.title:'Photo of the day';toast('SAVING PHOTO…');
-  try{const blob=await stampImage(file,ts,cap),r=await assetsNS.upload(blob);const y=ymOf(ds);touch(y);mon(y).ph.push({id:uid(),a:r.id,ts,d:ds,task:taskId||null,cap});addXP(5);sfx.hit();checkBadges();commit();render();toast('PHOTO SAVED · +5 XP');showBadges()}
-  catch(e){toast('PHOTO NOT SAVED · TRY AGAIN')}
+  try{const blob=await stampImage(file,ts,cap),p={id:uid(),a:'',ts,d:ds,task:taskId||null,cap};let up=blob,where='';
+    if(fsOK&&S.photos.back){try{await writeLocal(p,blob);where=' + LAPTOP';if(S.photos.slim){up=await shrink(blob);p.sm=1}}catch(e){S.photos.err=errTxt(e)}}
+    const r=await assetsNS.upload(up);p.a=r.id;const y=ymOf(ds);touch(y);mon(y).ph.push(p);addXP(5);sfx.hit();checkBadges();commit();render();toast('PHOTO SAVED'+where+' · +5 XP');showBadges();loadUsage()}
+  catch(e){toast(e&&e.code==='quota_or_state'?'CLAUDE STORAGE FULL · SEE PHOTOS IN ME':'PHOTO NOT SAVED · TRY AGAIN')}
 }
+const errTxt=e=>String(e&&(e.message||e.code)||e).slice(0,70);
+const phDir=()=>(String(S.photos.dir||'').trim()||'~/Pictures/Life Run').replace(/[\\/]+$/,'');
+function allPh(){const o=[];for(const y in M)for(const p of M[y].ph)o.push([y,p]);return o}
+function findPh(a){for(const y in M){const p=M[y].ph.find(x=>x.a===a);if(p)return p}return null}
+function phFile(p){const d=new Date(p.ts),slug=String(p.cap||'photo').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'photo';return phDir()+'/'+ymd(d).slice(0,7)+'/'+ymd(d)+'_'+hm(p.ts).replace(':','')+'_'+slug+'_'+p.id+'.jpg'}
+async function writeLocal(p,blob){const f=phFile(p);await desk.fs.mkdir(f.slice(0,f.lastIndexOf('/')),{recursive:true});await desk.fs.writeFile(f,new Uint8Array(await blob.arrayBuffer()));
+  const st=await desk.fs.stat(f);if(!st||st.size!==blob.size)throw new Error('EIO: file not fully written');p.f=f;return f}
+async function shrink(blob,max=480,q=.62){let img;try{img=await createImageBitmap(blob)}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(blob)})}
+  const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',q))}
+async function loadUsage(){if(!assetsNS||!assetsNS.list)return;try{const r=await assetsNS.list();phUsage=r&&r.usage||null;rerender()}catch(e){}}
+/* copies every photo not yet on this laptop into the folder; in "save space" mode, swaps Claude's full copy for a small preview once the laptop copy is checked */
+async function photoSync(){if(phBusy||!fsOK||!S.photos.back||demo||!syncDone)return;phBusy=true;lastPh=Date.now();let n=0,sl=0,err='';
+  try{for(const [y,p] of allPh()){
+    if(p.f&&!(await desk.fs.exists(p.f).catch(()=>true))){p.f='';touch(y)}
+    if(!p.f&&!p.sm){try{const r=await fetch('/_blob/'+encodeURIComponent(p.a));if(!r.ok)throw new Error('download failed ('+r.status+')');await writeLocal(p,await r.blob());touch(y);n++}catch(e){err=errTxt(e);continue}}
+    if(p.f&&!p.sm&&S.photos.slim&&assetsNS){try{const st=await desk.fs.stat(p.f);if(!st||!st.size)continue;
+      const raw=await desk.fs.readFile(p.f,'base64'),bin=atob(raw),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      const th=await shrink(new Blob([u],{type:'image/jpeg'})),r=await assetsNS.upload(th),old=p.a;p.a=r.id;p.sm=1;touch(y);commit();await assetsNS.delete(old).catch(()=>{});sl++}catch(e){err=errTxt(e)}}
+    if((n+sl)&&(n+sl)%5===0)commit()}}
+  finally{phBusy=false}
+  S.photos.err=err;if(n||sl){commit();toast((n?n+' PHOTO'+(n>1?'S':'')+' COPIED TO LAPTOP':'')+(n&&sl?' · ':'')+(sl?sl+' SHRUNK IN CLAUDE':''))}rerender();loadUsage()}
+/* real path for Finder / Explorer: ~ expanded, backslashes on Windows */
+async function osPath(f){if(f.startsWith('~/')){try{f=(await desk.os.homedir())+f.slice(1)}catch(e){}}return plat==='win32'?f.replace(/\//g,'\\'):f}
+const mb=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(b<1e7?1:0)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+function photoBox(){if(!assetsNS&&!desk)return '';const P=S.photos,A=allPh().map(x=>x[1]),loc=A.filter(p=>p.f).length,sm=A.filter(p=>p.sm).length,toShrink=A.filter(p=>p.f&&!p.sm).length,u=phUsage;
+  if(assetsNS&&!phUsage&&assetsNS.list&&!photoBox.asked){photoBox.asked=1;loadUsage()}
+  const meter=u&&u.maxBytes?`<p class="muted" style="margin:0 0 6px">Claude storage: ${mb(u.bytes)} of ${mb(u.maxBytes)} used${u.bytes/u.maxBytes>.8?' · nearly full':''}</p><div style="height:10px;background:#0b1022;border:1px solid var(--line);position:relative;margin:0 0 12px" role="img" aria-label="${Math.round(u.bytes/u.maxBytes*100)}% used"><i style="position:absolute;inset:0 auto 0 0;width:${Math.max(1,Math.min(100,u.bytes/u.maxBytes*100))}%;background:${u.bytes/u.maxBytes>.8?'var(--c7)':'var(--c2)'}"></i></div>`:'';
+  let body;
+  if(fsOK){body=`<div class="crow" style="justify-content:space-between;flex-wrap:nowrap"><span style="flex:1">Copy every photo to this laptop, including ones taken on your phone</span><button class="pill" type="button" id="phBack" aria-pressed="${!!P.back}">${P.back?'ON':'OFF'}</button></div>
+    ${P.back?`<label class="fld">Folder<input type="text" id="phDir" value="${esc(phDir())}" spellcheck="false"></label>
+    <p class="muted" style="margin:0">${loc} of ${A.length} photo${A.length===1?'':'s'} on this laptop${phBusy?' · copying…':''}. Sorted into a folder for each month.</p>${P.err?`<p class="err">Last problem: ${esc(P.err)}</p>`:''}
+    <div class="crow" style="justify-content:space-between;flex-wrap:nowrap;margin-top:10px"><span style="flex:1">Save Claude space: once a photo is on this laptop, Claude keeps only a small preview (about 40 KB)</span><button class="pill" type="button" id="phSlim" aria-pressed="${!!P.slim}">${P.slim?'ON':'OFF'}</button></div>
+    ${phAsk?`<div class="box" style="margin:8px 0 0;border-color:var(--c7)"><p style="margin:0 0 8px">This swaps ${toShrink} full-size photo${toShrink===1?'':'s'} in Claude for small previews, and does the same for new photos once they're on this laptop. The full photos stay in ${esc(phDir())}. Previews can't be made full-size again from Claude, so keep that folder backed up.</p><div class="row3"><button class="btn" type="button" id="phSlimYes">YES, SHRINK THEM</button><button class="btn alt" type="button" id="phSlimNo">CANCEL</button></div></div>`:''}
+    <div class="row3" style="margin-top:10px"><button class="btn" type="button" id="phSync" ${phBusy?'disabled':''}>${phBusy?'COPYING…':'COPY NOW'}</button><button class="btn alt" type="button" id="phOpen">OPEN FOLDER</button></div>`:''}`}
+  else if(desk&&desk.fs)body=`<p class="muted" style="margin:0 0 10px">Copy every photo, including ones from your phone, into a folder on this laptop. Needs full access to your files.</p><button class="btn wide" type="button" id="phOn">BACK UP PHOTOS TO THIS LAPTOP</button>`;
+  else body=`<p class="muted" style="margin:0">${A.length} photo${A.length===1?'':'s'}, ${loc} copied to your laptop${sm?`, ${sm} kept small in Claude`:''}. Open Life Run's desktop app on your laptop (Mac or Windows) and new photos copy themselves into a folder there. You can then keep only small previews in Claude to save space.</p>`;
+  return `<section class="box"><div class="h2">PHOTOS + STORAGE</div>${meter}${body}</section>`}
 /* ================= sheets ================= */
 let edit=null,viewer=null;
 function taskSheet(){
@@ -1163,7 +1239,8 @@ function renderOverlay(){
   else if(ov==='go')o.innerHTML=goSheet();
   else if(ov==='game')o.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-label="Arcade game">${gameHTML()}<button class="linkbtn" type="button" id="gQuit" style="display:block;margin:8px auto 0">Quit</button></div></div>`;
   else if(ov==='wrap')o.innerHTML=`<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Week wrapped">${wrappedHTML()}</div></div>`;
-  else if(ov==='view')o.innerHTML=`<div class="ov c" id="ovBg"><div class="viewer"><img src="/_blob/${encodeURIComponent(viewer.a)}" alt="Photo, ${esc(viewer.n)}"><div class="px" style="font-size:9px;margin-bottom:10px">${esc(viewer.n)} · ${hm(viewer.ts)}</div><button class="btn alt" type="button" id="closeOv">CLOSE</button></div></div>`;
+  else if(ov==='view'){const vp=findPh(viewer.a),here=!!(fsOK&&vp&&vp.f);o.innerHTML=`<div class="ov c" id="ovBg"><div class="viewer"><img id="viewImg" src="/_blob/${encodeURIComponent(viewer.a)}" alt="Photo, ${esc(viewer.n)}"><div class="px" style="font-size:9px;margin-bottom:10px">${esc(viewer.n)} · ${hm(viewer.ts)}${vp&&vp.sm&&!here?' · SMALL PREVIEW, FULL PHOTO ON YOUR LAPTOP':''}</div><div class="row3">${here?'<button class="btn" type="button" id="phShow">SHOW IN FOLDER</button>':''}<button class="btn alt" type="button" id="closeOv">CLOSE</button></div></div></div>`;
+    if(here)desk.fs.readFile(vp.f,'base64').then(b=>{const i=$('viewImg');if(i&&ov==='view')i.src='data:image/jpeg;base64,'+b}).catch(()=>{})}
   else o.innerHTML='';
 }
 function findTask(id){const t=S.tasks.find(t=>t.id===id);if(t)return {t,open:true};for(const y in M){const d=M[y].done.find(t=>t.id===id);if(d)return {t:d,y}}return null}
@@ -1219,6 +1296,7 @@ function tick(){
   const tc=$('tripClock');if(S.trip&&tc)tc.textContent=clk(Date.now()-S.trip.s);
   if(r&&hotkeyOn&&Date.now()-lastTray>=60000){lastTray=Date.now();updateTray()}
   if(Date.now()-lastAuto>=10*6e4)autopilot();
+  if(fsOK&&Date.now()-lastPh>=5*6e4)photoSync();
 }
 /* ================= events ================= */
 document.addEventListener('submit',e=>{
@@ -1240,6 +1318,7 @@ document.addEventListener('change',e=>{
   else if(el.id==='jnote'){const y=ymOf(selDay);touch(y);const c=mon(y).ci[selDay]||(mon(y).ci[selDay]={});const v=el.value.trim().slice(0,600);if(v)c.n=v;else delete c.n;commit();toast('JOURNAL SAVED')}
   else if(el.id==='lCat'&&ov==='log'){edit.c=el.value;edit.l=$('lLabel').value;edit.d=$('lDate').value;edit.s=$('lS').value;edit.e=$('lE').value;renderOverlay()}
   else if(el.id==='bridgeCal'){S.auto.bridge=el.value;commit();autopilot(true)}
+  else if(el.id==='phDir'){S.photos.dir=el.value.trim()||DEFPH().dir;commit();render();toast('NEW FOLDER SET · COPYING');for(const [y,p] of allPh())if(p.f&&!p.f.startsWith(phDir()+'/')&&!p.sm){p.f='';touch(y)}photoSync()}
   else if(ds.rulew!=null){const r=S.auto.rules[+ds.rulew];if(r){r[0]=el.value.trim().slice(0,300);commit();toast('RULE SAVED')}}
   else if(ds.rulea!=null){const r=S.auto.rules[+ds.rulea];if(r){r[1]=el.value;commit();toast('RULE SAVED')}}
   else if(ds.trn){const v=el.value===''?'':Math.max(0,+el.value);setTr(selDay,ds.trn,v);toast('SAVED')}
@@ -1333,8 +1412,16 @@ document.addEventListener('click',e=>{
     case 'autoRun':calAutoAt=0;autopilot(true).then(()=>{if(tab==='me')rerender()});render();break;
     case 'autoUndo':autoUndo();break;
     case 'ruleAdd':S.auto.rules.push(['','proj']);commit();render();break;
-    case 'pcOn':desk.permissions.request(['full-access']).then(st=>{if(st&&st['full-access']==='granted'){S.auto.pc=1;commit();startPC();toast('TRACKING THIS MAC')}else{toast('FULL ACCESS NOT ALLOWED');if(st&&st['full-access']==='denied')desk.permissions.manage().catch(()=>{})}}).catch(()=>toast('FULL ACCESS NOT ALLOWED'));break;
+    case 'pcOn':desk.permissions.request(['full-access']).then(st=>{if(st&&st['full-access']==='granted'){S.auto.pc=1;commit();startPC();fsOK=!!desk.fs;toast('TRACKING THIS COMPUTER');photoSync()}else{toast('FULL ACCESS NOT ALLOWED');if(st&&st['full-access']==='denied')desk.permissions.manage().catch(()=>{})}}).catch(()=>toast('FULL ACCESS NOT ALLOWED'));break;
     case 'pcOff':S.auto.pc=0;commit();stopPC();break;
+    case 'phOn':desk.permissions.request(['full-access']).then(st=>{if(st&&st['full-access']==='granted'){fsOK=true;S.photos.back=1;commit();render();photoSync()}else{toast('FULL ACCESS NOT ALLOWED');if(st&&st['full-access']==='denied')desk.permissions.manage().catch(()=>{})}}).catch(()=>toast('FULL ACCESS NOT ALLOWED'));break;
+    case 'phBack':S.photos.back=S.photos.back?0:1;commit();render();if(S.photos.back)photoSync();break;
+    case 'phSlim':if(S.photos.slim){S.photos.slim=0;phAsk=false;commit();render();toast('NEW PHOTOS STAY FULL-SIZE IN CLAUDE')}else{phAsk=true;render()}break;
+    case 'phSlimYes':phAsk=false;S.photos.slim=1;commit();render();photoSync();break;
+    case 'phSlimNo':phAsk=false;render();break;
+    case 'phSync':photoSync();render();break;
+    case 'phOpen':desk.fs.mkdir(phDir(),{recursive:true}).catch(()=>{}).then(()=>osPath(phDir())).then(x=>desk.shell.openPath(x)).catch(e=>toast('CAN\'T OPEN FOLDER'));break;
+    case 'phShow':{const vp=findPh(viewer.a);if(vp&&vp.f)osPath(vp.f).then(x=>desk.shell.showItemInFolder(x)).catch(()=>{});break}
     case 'deskInstall':desk.install.request().then(r=>{if(r==='installed')deskState='installed';render()}).catch(()=>{});break;
     case 'deskOpen':desk.install.open().catch(()=>{});break;
     case 'gStart':if(game.k==='react')reactWait();else if(game.k==='clash'){game.state='run';clashNext()}else{game.len=3;game.best=0;game.miss=0;memShow()}break;
