@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Life Run">
 <title>Life Run</title>
 <meta name="claude:search" content="An 8-bit RPG-style life tracker: to-do lists, routines, a focus timer, a time log, shifts and pay, places and travel, spending, daily numbers like steps and screen time, a photo journal and a story mode, where each day is a boss fight. Stats tab analyses where time goes with charts, a focus heatmap and plain-language insights, plus arcade brain tests and a weekly wrapped card. Retro pixel art on a dark night palette; a gamified habit tracker, planner and quantified-self journal.">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions":["shortcuts","notifications","menu-bar"]}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["shortcuts","notifications","menu-bar","full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ const DEFACTS=()=>[
  ['proj','Personal projects',5,1],['travel','Travel',6,0],['social','Social',7,0],['fun','Leisure',7,0],['idle','Doing nothing',7,0]
 ].map(a=>({id:a[0],n:a[1],g:a[2],p:a[3],job:a[4]||null}));
 const DEFPLACES=()=>[['home','Home'],['uni','Uni (Clifton)'],['kaplan','Kaplan'],['mercie','Mercie Grace'],['church','Church'],['gym','Gym'],['courts','Courts'],['town','Town'],['other','Somewhere else']].map(a=>({id:a[0],n:a[1]}));
-const MODES=[['swalk','Speed walk'],['walk','Walk'],['bus','Bus'],['tram','Tram'],['train','Train'],['car','Car'],['lift','Lift'],['bike','Bike'],['taxi','Taxi']];
+const MODES=[['swalk','Speed walk'],['walk','Walk'],['bus','Bus'],['tram','Tram'],['train','Train'],['car','Car'],['lift','Lift'],['bike','Bike'],['taxi','Taxi'],['auto','Travel']];
 const DEFTRACK=()=>[['steps','Steps','num','steps'],['screen','Screen time','num','h'],['water','Water','count','glasses'],['caffeine','Caffeine','count','drinks'],['cooked','Meals cooked','count','meals'],['bible','Read the Bible','yn','']].map(a=>({id:a[0],n:a[1],type:a[2],unit:a[3],on:1}));
 const MCATS=['Food & drink','Groceries','Transport','Uni','Fun','Bills','Giving','Clothes','Other'];
 const LEVELS=[[0,'Rookie'],[200,'Planner'],[600,'Doer'],[1200,'Focused'],[2000,'Grinder'],[3200,'Machine'],[5000,'Strategist'],[7500,'Sage'],[11000,'Legend'],[16000,'Mythic']];
@@ -374,7 +374,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sum=a=>a.reduce((x,y)=>x+y,0);
 /* ================= state ================= */
-const DEF=()=>({v:2,upd:0,set:{name:'Player',goal:240,sound:true,music:false,voice:true},acts:DEFACTS(),groups:GROUPS.slice(),places:DEFPLACES(),trackers:DEFTRACK(),tasks:[],routines:[],run:null,here:null,trip:null,lastAct:'study',xp:0,badges:{},rec:{},oracle:null,plan:null,story:{seen:{}},mlist:[],days:{}});
+const DEFRULES=()=>[['vs code|visual studio|cursor|xcode|terminal|iterm|warp|github|figma|android studio|pycharm|intellij|localhost|stack overflow','proj'],['matlab|rstudio|microsoft word|excel|powerpoint|pages|keynote|notion|obsidian|goodnotes|notability|onenote|zotero|jupyter|blackboard|moodle|canvas|overleaf|lecture|desmos|wolfram','study'],['slack|zoom|teams|outlook|mail|gmail|linear|hubspot|aevix','work'],['udemy|coursera|codecademy|datacamp|linkedin learning','skills'],['youtube|netflix|spotify|music|apple tv|twitch|steam|tiktok|reddit|prime video|disney','fun'],['messages|whatsapp|discord|telegram|facetime|instagram|snapchat','social']];
+const DEFAUTO=()=>({cal:1,shifts:1,rt:1,mail:0,phone:0,pc:0,bridge:'',seen:{},loc:{},skip:{},rules:DEFRULES(),from:today(),last:null,lastIds:null,lastMail:''});
+const DEF=()=>({v:2,auto:DEFAUTO(),upd:0,set:{name:'Player',goal:240,sound:true,music:false,voice:true},acts:DEFACTS(),groups:GROUPS.slice(),places:DEFPLACES(),trackers:DEFTRACK(),tasks:[],routines:[],run:null,here:null,trip:null,lastAct:'study',xp:0,badges:{},rec:{},oracle:null,plan:null,story:{seen:{}},mlist:[],days:{}});
 const NEWM=()=>({upd:0,logs:[],done:[],ci:{},tests:[],ko:{},trips:[],stays:[],tr:{},money:[],ph:[]});
 function normS(s){
   s=s||{};
@@ -382,7 +384,7 @@ function normS(s){
   const d=DEF();s=Object.assign(d,s);s.set=Object.assign(DEF().set,s.set||{});
   for(const k of ['tasks','routines','mlist','acts','places','trackers'])s[k]=Array.isArray(s[k])?s[k]:[];
   if(!s.acts.length)s.acts=DEFACTS();if(!s.places.length)s.places=DEFPLACES();if(!Array.isArray(s.groups)||s.groups.length!==8)s.groups=GROUPS.slice();
-  for(const k of ['badges','rec','days'])s[k]=s[k]||{};s.story=s.story||{seen:{}};s.story.seen=s.story.seen||{};return s}
+  for(const k of ['badges','rec','days'])s[k]=s[k]||{};s.story=s.story||{seen:{}};s.story.seen=s.story.seen||{};s.auto=Object.assign(DEFAUTO(),s.auto||{});for(const k of ['seen','loc','skip'])s.auto[k]=s.auto[k]||{};if(!Array.isArray(s.auto.rules))s.auto.rules=DEFRULES();return s}
 function normM(m){m=Object.assign(NEWM(),m||{});for(const k of ['logs','done','tests','trips','stays','money','ph'])m[k]=Array.isArray(m[k])?m[k]:[];for(const k of ['ci','ko','tr'])m[k]=m[k]||{};return m}
 let S=DEF(),M={},demo=false,fresh=false;
 const modeOf=id=>(MODES.find(m=>m[0]===id)||['','?'])[1];
@@ -413,7 +415,7 @@ async function flush(){
   writing=false;if(dirtyMain||dirtyM.size)wt=setTimeout(flush,2000);const el=$('sync');if(el)el.textContent=syncMsg;
 }
 const withTimeout=(p,ms=10000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej('timeout'),ms))]);
-let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=null;const tipEl=$('tip');
+let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=null,autoBusy=false,syncDone=false,calAutoAt=0,lastAuto=0;const tipEl=$('tip');
 (async()=>{
   try{
     if(!window.claude||!claude.use)return;
@@ -421,7 +423,7 @@ let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=nul
     claude.use('dictation').then(d=>{dict=d;if(d)wireDict();rerender()}).catch(()=>{});
     claude.use('downloads').then(d=>{dl=d;rerender()}).catch(()=>{});
     claude.use('assets').then(a=>{assetsNS=a;rerender()}).catch(()=>{});
-    claude.use('mcp').then(m=>{mcpNS=m;rerender()}).catch(()=>{});
+    claude.use('mcp').then(m=>{mcpNS=m;rerender();if(syncDone)autopilot()}).catch(()=>{});
     claude.use('tts').then(t=>{ttsNS=t}).catch(()=>{});
     claude.use('desktop').then(d=>{desk=d;setupDesktop()}).catch(()=>{});
     const user=await claude.use('user'),db=await claude.use('db');if(!user||!db)return;
@@ -437,7 +439,7 @@ let sampleNS=null,dict=null,dl=null,assetsNS=null,mcpNS=null,ttsNS=null,desk=nul
       }else if((S.upd||0)>(d.upd||0)){dirtyMain=true;Object.keys(M).forEach(y=>dirtyM.add(y));flush()}
     }else if(!snap.metadata||!snap.metadata.fromCache){if(!demo&&S.upd){dirtyMain=true;Object.keys(M).forEach(y=>dirtyM.add(y));flush()}}
     fresh=false;syncMsg=demo?'Signed in · start your own run to save':'Synced to your account';const el=$('sync');if(el)el.textContent=syncMsg;
-  }catch(e){}
+  }catch(e){}finally{syncDone=true;setTimeout(()=>autopilot(),0)}
 })();
 function rerender(){if(!ov&&!dlgState)render()}
 /* ================= sound + chiptune ================= */
@@ -543,7 +545,7 @@ function completeTask(id){
 }
 function undoTask(id){for(const y in M){const i=M[y].done.findIndex(t=>t.id===id);if(i>=0){const t=M[y].done.splice(i,1)[0];touch(y);addXP(-taskXP(t));delete t.done;S.tasks.push(t);commit();render();return}}}
 function toggleRoutine(id,ds){const r=S.routines.find(r=>r.id===id);if(!r)return;r.done=r.done||{};
-  if(r.done[ds]){delete r.done[ds];addXP(-8);commit();render();return}
+  if(r.done[ds]){delete r.done[ds];r.no=r.no||{};r.no[ds]=1;addXP(-8);commit();render();return}
   r.done[ds]=Date.now();addXP(8);fx={xp:8};sfx.hit();buzz();const L=dayList(ds);if(L.rts.length>1&&L.rts.every(x=>rDoneOn(x,ds)))award('habits');afterTick(ds)}
 function afterTick(ds=today()){
   const L=dayList(ds),ym=ymOf(ds);
@@ -601,8 +603,8 @@ function timerBox(){
 function shiftBox(ds){
   const J=jobs().filter(a=>a.job.days.includes(wdi(ds)));if(!J.length)return '';
   const st=jobStats(ds,ds);
-  return `<section class="box"><div class="h2">SHIFTS <small>${ds===today()?'today':dLabel(ds)}</small></div>${J.map(a=>{const o=st[a.id],logged=o&&o.days.size,running=S.run&&S.run.c===a.id,pay=shiftPay(a);
-    return `<div class="shift"><div class="q"><b>${esc(a.n).toUpperCase()}</b><span>${a.job.start}–${a.job.end}${pay?' · '+gbp(pay):' · set pay on Me'}${logged?' · logged '+dur(o.min)+(o.pay?' · earned '+gbp(o.pay):''):''}</span></div>${logged?'<span class="tag" style="background:var(--good);color:#06210f">DONE</span>':running?`<button class="btn sm" type="button" id="stopRun">CLOCK OUT</button>`:`${ds===today()?`<button class="btn sm" type="button" data-clockin="${a.id}">CLOCK IN</button>`:''}<button class="btn alt sm" type="button" data-asplan="${a.id}">AS PLANNED</button>`}</div>`}).join('')}</section>`;
+  return `<section class="box"><div class="h2">SHIFTS <small>${ds===today()?'today':dLabel(ds)}</small></div>${J.map(a=>{const o=st[a.id],logged=o&&o.days.size,running=S.run&&S.run.c===a.id,pay=shiftPay(a),isAuto=logged&&collect('logs',ds,ds).some(l=>l.c===a.id&&l.auto==='shift'&&ymd(new Date(l.s))===ds);
+    return `<div class="shift"><div class="q"><b>${esc(a.n).toUpperCase()}</b><span>${a.job.start}–${a.job.end}${pay?' · '+gbp(pay):' · set pay on Me'}${logged?' · logged '+dur(o.min)+(o.pay?' · earned '+gbp(o.pay):''):''}</span></div>${isAuto?`<span class="tag">AUTO</span><button class="btn alt sm" type="button" data-unshift="${a.id}">DIDN'T WORK</button>`:logged?'<span class="tag" style="background:var(--good);color:#06210f">DONE</span>':running?`<button class="btn sm" type="button" id="stopRun">CLOCK OUT</button>`:`${ds===today()?`<button class="btn sm" type="button" data-clockin="${a.id}">CLOCK IN</button>`:''}<button class="btn alt sm" type="button" data-asplan="${a.id}">AS PLANNED</button>`}</div>`}).join('')}</section>`;
 }
 function whereBox(){
   if(S.trip){const t=S.trip;return `<section class="box"><div class="h2">ON THE MOVE <small>${esc(modeOf(t.mode))}</small></div><div class="timer"><div class="clock" id="tripClock">${clk(Date.now()-t.s)}</div><div class="tlbl"><span>${t.from?esc(placeOf(t.from).n)+' → ':''}${esc(placeOf(t.to).n)}</span><small>Left ${hm(t.s)}</small></div></div><button class="btn wide" type="button" id="arrive" style="margin-top:10px">ARRIVED</button></section>`}
@@ -631,10 +633,11 @@ function trackersBox(ds){
     :`<input class="num" type="number" inputmode="decimal" min="0" step="any" data-trn="${t.id}" value="${v[t.id]!=null?v[t.id]:''}" aria-label="${esc(t.n)}">`}</div>`).join('')}<p class="muted" style="margin:8px 0 0">Steps and screen time are on your phone (Health and Screen Time). Add or hide numbers on the Me tab.</p></section>`;
 }
 let calCache={},calBusy={};
+const normEv=e=>({id:String(e.id||''),t:String(e.summary||'(no title)'),loc:String(e.location||''),s:e.start&&e.start.dateTime?new Date(e.start.dateTime).getTime():null,e:e.end&&e.end.dateTime?new Date(e.end.dateTime).getTime():null,allDay:!(e.start&&e.start.dateTime)});
 async function loadCal(ds,force){
   if(!mcpNS||calBusy[ds])return;const c=calCache[ds];if(c&&!force&&Date.now()-c.at<10*6e4)return;calBusy[ds]=1;
   try{const r=await mcpNS.callTool('Google Calendar','list_events',{startTime:ds+'T00:00:00',endTime:addD(ds,1)+'T00:00:00',orderBy:'startTime',pageSize:60});let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
-    const ev=((p&&p.events)||[]).map(e=>({id:String(e.id||''),t:String(e.summary||'(no title)'),loc:String(e.location||''),s:e.start&&e.start.dateTime?new Date(e.start.dateTime).getTime():null,e:e.end&&e.end.dateTime?new Date(e.end.dateTime).getTime():null,allDay:!(e.start&&e.start.dateTime)}));
+    const ev=((p&&p.events)||[]).map(normEv).filter(e=>!/^LR\b/i.test(e.t));
     calCache[ds]={at:Date.now(),ev}}
   catch(e){calCache[ds]={at:Date.now(),ev:[],err:(e&&e.code)||'error'}}
   calBusy[ds]=0;rerender();
@@ -675,7 +678,7 @@ function storyCard(){const n=storyUnlocked(),i=EP.findIndex((e,k)=>k<n&&!S.story
   return `<section class="box" style="border-color:var(--warn)"><div class="cab">${spr('book',{pal:{w:'#ffd23f',x:'#c9962a'}})}<div class="q"><b>NEW EPISODE ${i+1}</b><span>${esc(EP[i].t)}</span></div><button class="btn sm" type="button" data-ep="${i}">PLAY</button></div></section>`}
 function dayView(){
   const ds=selDay,L=dayList(ds),boss=BOSSES[wdi(ds)],A=agg(ds,ds),D=A.days[ds]||{tot:0,prod:0},sc=dayScore(ds,A),ko=M[ymOf(ds)]&&M[ymOf(ds)].ko[ds],t0=today();
-  return `<div class="wrapc">${demoBar()}${storyCard()}
+  return `<div class="wrapc">${demoBar()}${autoCard()}${storyCard()}
   <section class="box"><div class="h2">${dLabel(ds).toUpperCase()}${ds===t0?' · TODAY':''}</div>
     <div class="arena" id="arena"><div class="hero">${spr('hero')}</div><div class="foe ${L.total&&!L.left?'ko':''}" id="foe"><div class="nm">${boss[0].toUpperCase()}</div><div class="hp"><i style="width:${L.total?L.left/L.total*100:100}%"></i><small>${L.total?L.left+'/'+L.total:'NO QUESTS'}</small></div>${spr('boss',{pal:{u:boss[1]}})}</div></div>
     <div class="score"><div class="stat"><b>${sc==null?'--':sc}</b><span>Day score</span></div><div class="stat"><b>${L.total-L.left}/${L.total}</b><span>Done</span></div><div class="stat"><b>${dur(D.prod)}</b><span>Focus</span></div><div class="stat"><b>${dur(D.tot)}</b><span>Tracked</span></div></div>
@@ -719,7 +722,7 @@ function timeView(){
     ${unacc!=null?`<p class="muted" style="margin:10px 0 0">Untracked: ${dur(unacc)} (24h minus ${ci.s}h sleep and ${dur(D.tot)} tracked).</p>`:''}</section>
   ${ph.length||jn?`<section class="box"><div class="h2">JOURNAL</div>${jn?`<p style="margin:0">${esc(jn)}</p>`:''}${ph.length?`<div class="thumbs">${ph.map(p=>`<button class="thumb" type="button" data-view="${esc(p.a)}" data-vts="${p.ts}" data-vn="${esc(p.cap||'')}"><img src="/_blob/${encodeURIComponent(p.a)}" alt="Photo" loading="lazy"><small>${hm(p.ts)}</small></button>`).join('')}</div>`:''}</section>`:''}
   ${mcpNS?`<section class="box"><div class="h2">FROM YOUR CALENDAR <small>${cal?calPast.length+' to import':'loading'}</small></div>${cal&&cal.err?`<p class="muted" style="margin:0">Couldn't reach Google Calendar. <button class="linkbtn" type="button" data-calre="${ds}">Try again</button></p>`:calPast.length?`<ul class="tl">${calPast.map(e=>{const g=guessAct(e.t),a=actOf(g);return `<li><div class="tm">${hm(e.s)}<small>${hm(e.e)}</small></div><span class="sw" style="background:${col(a.g)}"></span><div class="t" style="cursor:default"><span>${esc(e.t)}</span><small>${a.g>=0?'as '+esc(a.n):'as Admin (change it after)'}</small></div><button class="play" type="button" data-imp="${esc(e.id)}" aria-label="Import">+</button></li>`}).join('')}</ul><button class="btn alt wide" type="button" data-impall="${ds}" style="margin-top:10px">IMPORT ALL ${calPast.length}</button>`:cal?'<p class="empty">Nothing left to import for this day. Only past events can be imported.</p>':''}</section>`:''}
-  <section class="box"><div class="h2">TIME LOG <small>${logs.length} entr${logs.length===1?'y':'ies'}</small></div><ul class="tl">${logs.map(l=>{const a=actOf(l.c),live=l.id==='run'||l.id==='trip';return `<li><div class="tm">${hm(l.s)}<small>${live?'now':hm(l.e)}</small></div><span class="sw" style="background:${col(a.g)}"></span><button class="t" type="button" ${live?'disabled':`data-log="${l.id}"`}><span>${esc(l.l)}</span><small>${esc(a.n)} · ${dur((l.e-l.s)/6e4)}${live?' · running':''}${l.pay!=null?' · '+gbp(l.pay):''}</small></button></li>`}).join('')}</ul>
+  <section class="box"><div class="h2">TIME LOG <small>${logs.length} entr${logs.length===1?'y':'ies'}</small></div><ul class="tl">${logs.map(l=>{const a=actOf(l.c),live=l.id==='run'||l.id==='trip';return `<li><div class="tm">${hm(l.s)}<small>${live?'now':hm(l.e)}</small></div><span class="sw" style="background:${col(a.g)}"></span><button class="t" type="button" ${live?'disabled':`data-log="${l.id}"`}><span>${esc(l.l)}</span><small>${esc(a.n)} · ${dur((l.e-l.s)/6e4)}${live?' · running':''}${l.pay!=null?' · '+gbp(l.pay):''}${l.auto?' · auto ('+(AUTONM[l.auto]||l.auto)+')':''}</small></button></li>`}).join('')}</ul>
     <button class="btn alt wide" type="button" id="newLog" style="margin-top:10px">+ ADD ENTRY</button><p class="muted" style="margin:10px 0 0">Forgot the timer? Add it here afterwards. Tap an entry to fix it.</p></section>
   ${trips.length||stays.length?`<section class="box"><div class="h2">PLACES + JOURNEYS</div><ul class="tl">${[...stays.map(x=>({s:x.s,h:`<div class="tm">${hm(x.s)}<small>${hm(x.e)}</small></div><span style="width:20px">${spr('pin')}</span><div class="t" style="cursor:default"><span>${esc(placeOf(x.p).n)}</span><small>${dur((x.e-x.s)/6e4)} there</small></div>`})),...trips.map(t=>({s:t.s,h:`<div class="tm">${hm(t.s)}<small>${hm(t.e)}</small></div><span class="sw" style="background:var(--c6)"></span><div class="t" style="cursor:default"><span>${esc(placeOf(t.from).n)} → ${esc(placeOf(t.to).n)}</span><small>${esc(modeOf(t.mode))} · ${dur((t.e-t.s)/6e4)}</small></div>`}))].sort((a,b)=>a.s-b.s).map(x=>`<li>${x.h}</li>`).join('')}</ul></section>`:''}</div>`;
 }
@@ -738,7 +741,7 @@ function moneyView(){
     <form id="moneyForm"><div class="fr"><label class="fld">Amount (£)<input id="mAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="4.50" required></label><label class="fld">Note<input id="mNote" maxlength="60" placeholder="${moneyType==='in'?'Birthday money':'Meal deal'}" autocomplete="off"></label></div>
     ${moneyType==='out'?`<div class="pills">${MCATS.map(c=>`<button class="pill" type="button" data-mc="${esc(c)}" aria-pressed="${moneyCat===c}" style="font-size:8px">${esc(c.toUpperCase())}</button>`).join('')}</div>`:''}
     <button class="btn wide" type="submit" style="margin-top:12px">ADD</button></form>
-    ${today0.length?`<ul class="tl" style="margin-top:10px">${today0.map(x=>`<li><div class="t" style="cursor:default"><span>${x.type==='in'?'+':''}${gbp(x.amt)} · ${esc(x.type==='in'?'Income':x.cat)}</span><small>${hm(x.ts)}${x.note?' · '+esc(x.note):''}</small></div><button class="play" type="button" data-mdel="${x.id}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:''}
+    ${today0.length?`<ul class="tl" style="margin-top:10px">${today0.map(x=>`<li><div class="t" style="cursor:default"><span>${x.type==='in'?'+':''}${gbp(x.amt)} · ${esc(x.type==='in'?'Income':x.cat)}</span><small>${hm(x.ts)}${x.note?' · '+esc(x.note):''}${x.auto?' · auto ('+(AUTONM[x.auto]||x.auto)+')':''}</small></div><button class="play" type="button" data-mdel="${x.id}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:''}
     <p class="muted" style="margin:8px 0 0">Shift pay is added automatically from logged shifts. Use GOT PAID for anything else.</p></section>
   <section class="box"><div class="h2">MONEY <small>${dLabel(from)} – ${dLabel(to)}</small></div><div class="seg" style="margin-top:0">${[7,30,90].map(n=>`<button type="button" data-mper="${n}" aria-pressed="${moneyN===n}">${n} DAYS</button>`).join('')}</div>
     <div class="stats stats3"><div class="stat"><b>${gbp(earned)}</b><span>Earned</span></div><div class="stat"><b>${gbp(spent)}</b><span>Spent</span></div><div class="stat"><b class="${earned-spent>=0?'good':'bad'}">${gbp(earned-spent)}</b><span>Net</span></div></div>
@@ -955,7 +958,7 @@ function meView(){
       <form id="newTr" class="crow"><input type="text" id="ntName" maxlength="20" placeholder="e.g. Prayer, Weight, Pages read"><select id="ntType" style="flex:0 1 110px"><option value="num">Number</option><option value="count">Counter</option><option value="yn">Yes/no</option></select><input type="text" id="ntUnit" maxlength="10" placeholder="unit" style="flex:0 1 70px"><button class="btn sm" type="submit">ADD</button></form></details>
     <details class="more"><summary>GROUP NAMES</summary>${S.groups.map((g,i)=>`<div class="crow"><span class="sw" style="background:${col(i)};width:16px;height:16px"></span><input type="text" data-grpn="${i}" value="${esc(g)}" maxlength="14" aria-label="Group name"></div>`).join('')}</details>
     <div class="crow" style="margin-top:12px"><button class="pill" type="button" id="voiceSet" aria-pressed="${!!S.set.voice}">${S.set.voice?'STORY VOICE ON':'STORY VOICE OFF'}</button><button class="pill" type="button" id="musSet" aria-pressed="${!!S.set.music}">${S.set.music?'MUSIC ON':'MUSIC OFF'}</button></div></section>
-  ${deskBox()}
+  ${autoBox()}${deskBox()}
   <section class="box"><div class="h2">YOUR DATA</div><p class="muted" style="margin:0">${demo?'You are looking at demo data.':'Saved on this device and, when signed in, to your Claude account so it follows you between devices. Only you can see it.'}</p>
     ${dl?`<div class="row3"><button class="btn alt" type="button" data-exp="csv">TIME CSV</button><button class="btn alt" type="button" data-exp="tasks">TASKS CSV</button><button class="btn alt" type="button" data-exp="money">MONEY CSV</button><button class="btn alt" type="button" data-exp="days">DAILY CSV</button></div><button class="btn alt wide" type="button" data-exp="json" style="margin-top:8px">FULL BACKUP</button>`:'<p class="muted">Open in Claude to download your data as CSV or a backup file.</p>'}
     <label class="btn alt wide" style="margin-top:8px;position:relative;overflow:hidden">RESTORE BACKUP<input type="file" accept="application/json,.json" id="importF" style="position:absolute;inset:0;opacity:0"></label>
@@ -967,10 +970,133 @@ function jobForm(a){const j=a.job;return `<div class="box" style="box-shadow:non
   <div class="fr"><label class="fld">Paid by<select data-job="${a.id}" data-jk="mode"><option value="shift" ${j.mode==='shift'?'selected':''}>Fixed hours a shift</option><option value="hour" ${j.mode==='hour'?'selected':''}>Hours worked</option></select></label><label class="fld">£ per hour<input type="number" step="0.01" min="0" inputmode="decimal" data-job="${a.id}" data-jk="rate" value="${j.rate||''}"></label>${j.mode==='shift'?`<label class="fld">Paid hours<input type="number" step="0.25" min="0" inputmode="decimal" data-job="${a.id}" data-jk="paid" value="${j.paid||''}"></label>`:''}</div>
   <div class="fr"><label class="fld">Starts<input type="time" data-job="${a.id}" data-jk="start" value="${j.start}"></label><label class="fld">Ends<input type="time" data-job="${a.id}" data-jk="end" value="${j.end}"></label><label class="fld">Place<select data-job="${a.id}" data-jk="place"><option value="">None</option>${S.places.map(p=>`<option value="${p.id}" ${j.place===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label></div>
   <div class="pills">${WD.map((n,i)=>`<button class="pill" type="button" data-jday="${a.id}" data-i="${i}" aria-pressed="${j.days.includes(i)}">${n[0]}${n[1].toLowerCase()}</button>`).join('')}</div><button class="linkbtn" type="button" data-unjob="${a.id}">Stop treating this as a job</button></div>`}
+/* ================= autopilot: data that fills itself in ================= */
+const AUTONM={cal:'calendar',shift:'shift plan',pc:'computer',phone:'phone',email:'email'};
+const pl=r=>{let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}};
+const isoNow=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+async function calRange(calId,from){const inp={startTime:from+'T00:00:00',endTime:isoNow(),orderBy:'startTime',pageSize:250};if(calId)inp.calendarId=calId;const p=pl(await mcpNS.callTool('Google Calendar','list_events',inp));return (p.events||[]).map(normEv)}
+function autoImportCal(evs,made){const A=S.auto,now=Date.now();let n=0;
+  const logs=collect('logs',addD(today(),-15),today()),imp=new Set(logs.map(l=>l.cal).filter(Boolean));
+  for(const e of evs){if(e.allDay||!e.s||!e.e||e.e>now||A.seen[e.id]||imp.has(e.id))continue;A.seen[e.id]=now;
+    const g=guessAct(e.t);if(!g)continue;const a=actOf(g),d=ymd(new Date(e.s));let s=e.s,en=e.e;if(a.job){s=atT(d,a.job.start);en=atT(d,a.job.end)}
+    if(en-s<5*6e4||en-s>16*36e5||en>now)continue;if(logs.some(l=>Math.min(l.e,en)-Math.max(l.s,s)>(en-s)*.5))continue;
+    const L={id:uid(),c:g,l:e.t.slice(0,80),t:null,s,e:en,cal:e.id,auto:'cal'};pushLog(L);logs.push(L);made.logs.push(L.id);n++}
+  return n}
+function findPlace(name){name=name.trim();if(!name)return null;const n=name.toLowerCase();let p=S.places.find(p=>p.n.toLowerCase()===n||p.id===n)||S.places.find(p=>{const pn=p.n.toLowerCase();return pn.startsWith(n)||n.startsWith(pn.split(' ')[0])});if(!p){p={id:uid(),n:name.slice(0,24)};S.places.push(p)}return p.id}
+const MERCH=[[/tesco|sainsbury|aldi|lidl|co-?op|asda|waitrose|m&s|morrisons|iceland|spar\b/i,'Groceries'],[/uber|bolt|trainline|gwr|first bus|stagecoach|tfl|lime|national express|railway|\bbus\b|\btrain/i,'Transport'],[/pret|costa|starbucks|greggs|mcdonald|kfc|nando|deliveroo|just ?eat|subway|caf[eé]|coffee|burger|pizza|wasabi|leon|itsu|five guys/i,'Food & drink'],[/netflix|spotify|steam|cinema|odeon|vue|playstation|xbox|disney/i,'Fun'],[/church|tithe|offering|donat|charity/i,'Giving'],[/primark|zara|h&m|asos|nike|adidas|jd sports|uniqlo/i,'Clothes'],[/university|bookshop|waterstones|blackwell/i,'Uni']];
+const guessCat=s=>{for(const [re,c] of MERCH)if(re.test(s))return c;return 'Other'};
+function applyBridge(evs,made){const A=S.auto,L=A.loc,now=Date.now();let pl2=0,nums=0,sp=0;
+  evs.sort((a,b)=>a.s-b.s);
+  for(const e of evs){if(A.seen[e.id]||!e.s)continue;A.seen[e.id]=now;const m=e.t.match(/^LR\s+(\S+)\s*(.*)$/i);if(!m)continue;const cmd=m[1].toLowerCase(),rest=m[2].trim(),t=e.s,d=ymd(new Date(t));
+    if(cmd==='arrive'||cmd==='at'){const p=findPlace(rest);if(!p)continue;
+      if(L.leave&&t>L.leave.t&&t-L.leave.t<4*36e5&&L.leave.p!==p){const tr={id:uid(),from:L.leave.p,to:p,mode:'auto',s:L.leave.t,e:t},y=ymOf(ymd(new Date(tr.s)));touch(y);mon(y).trips.push(tr);made.trips.push(tr.id);const lg={id:uid(),c:'travel',l:placeOf(tr.from).n+' → '+placeOf(p).n,s:tr.s,e:t,auto:'phone'};pushLog(lg);made.logs.push(lg.id)}
+      L.here={p,t};L.leave=null;if(!S.trip&&(!S.here||S.here.since<=t))S.here={p,since:t};pl2++}
+    else if(cmd==='leave'||cmd==='left'){const p=findPlace(rest);if(!p)continue;
+      if(L.here&&L.here.p===p&&t-L.here.t>=6e4){const st={id:uid(),p,s:L.here.t,e:t},y=ymOf(ymd(new Date(st.s)));touch(y);mon(y).stays.push(st);made.stays.push(st.id)}
+      L.here=null;L.leave={p,t};if(S.here&&S.here.p===p&&S.here.since<=t)S.here=null;pl2++}
+    else if(cmd==='bed')L.bed=t;
+    else if(cmd==='wake'){if(L.bed&&t-L.bed>2*36e5&&t-L.bed<16*36e5){const y=ymOf(d);touch(y);const c=mon(y).ci[d]||(mon(y).ci[d]={});c.s=Math.round((t-L.bed)/36e5*10)/10;nums++}L.bed=null}
+    else if(/^(spent|spend|paid|pay|bought|income|got|earned)$/.test(cmd)){const r2=rest.replace(/(\d),(\d{3})/g,'$1$2'),am=r2.match(/(\d+(?:[.,]\d{1,2})?)/);if(!am)continue;const amt=parseFloat(am[1].replace(',','.'));if(!(amt>0&&amt<100000))continue;
+      const inc=/^(income|got|earned)$/.test(cmd),note=r2.replace(am[0],'').replace(/[£$€]/g,'').replace(/\s+/g,' ').trim().slice(0,60),x={id:uid(),ts:t,amt:Math.round(amt*100)/100,cat:inc?'Income':guessCat(note),note,type:inc?'in':'out',auto:'phone'},y=ymOf(d);touch(y);mon(y).money.push(x);made.money.push(x.id);sp++}
+    else{const v=parseFloat(rest.replace(/,/g,''));if(!isFinite(v))continue;
+      if(cmd==='sleep'){const y=ymOf(d);touch(y);const c=mon(y).ci[d]||(mon(y).ci[d]={});c.s=Math.round(v*10)/10;nums++;continue}
+      const tk=S.trackers.find(k=>k.id.toLowerCase()===cmd||k.n.toLowerCase().replace(/\s+/g,'')===cmd||k.n.toLowerCase().startsWith(cmd));if(!tk)continue;const y=ymOf(d);touch(y);const T=mon(y).tr[d]||(mon(y).tr[d]={});T[tk.id]=tk.type==='yn'?(v?1:0):v;nums++}}
+  return [pl2?pl2+' place update'+(pl2===1?'':'s'):'',nums?nums+' number'+(nums===1?'':'s'):'',sp?sp+' payment'+(sp===1?'':'s'):''].filter(Boolean).join(' · ')}
+function autoShifts(made){const A=S.auto,now=Date.now();let n=0;
+  for(let i=6;i>=0;i--){const d=addD(today(),-i);if(d<A.from)continue;
+    for(const a of jobs()){if(!a.job.days.includes(wdi(d))||A.skip[a.id+'|'+d]||(S.run&&S.run.c===a.id))continue;const s=atT(d,a.job.start),e=atT(d,a.job.end);if(e>now||e<=s)continue;
+      if(collect('logs',d,d).some(l=>l.c===a.id&&ymd(new Date(l.s))===d))continue;
+      const L={id:uid(),c:a.id,l:a.n+' shift',t:null,s,e,auto:'shift'};pushLog(L);made.logs.push(L.id);n++}}
+  return n}
+function autoRoutines(){let n=0;for(let i=2;i>=0;i--){const d=addD(today(),-i),D=agg(d,d).days[d];if(!D)continue;
+  for(const r of S.routines){if(!r.cat||!isDue(r,d)||rDoneOn(r,d)||(r.no&&r.no[d]))continue;if((D.acts[r.cat]||0)>=10){r.done=r.done||{};r.done[d]=Date.now();addXP(8);n++}}}return n}
+async function scanMail(made){const A=S.auto,days=A.lastMail?clamp(Math.round((pd(today())-pd(A.lastMail))/864e5)+1,2,14):14;
+  const q=`newer_than:${days}d (category:purchases OR subject:(receipt OR "your order" OR "order confirmation" OR "your trip" OR "your ride" OR invoice OR "payment received")) -in:sent`;
+  const p=pl(await mcpNS.callTool('Gmail','search_threads',{query:q,pageSize:25,view:'THREAD_VIEW_MINIMAL'})),th=(p.threads||[]).filter(t=>t&&t.id&&!A.seen['m'+t.id]).slice(0,12);A.lastMail=today();if(!th.length)return 0;
+  const docs=[];for(const t of th){A.seen['m'+t.id]=Date.now();let body=[t.subject||'',t.date||'',t.snippet||''].join('\n');
+    try{const g=pl(await mcpNS.callTool('Gmail','get_thread',{threadId:t.id,messageFormat:'PLAIN_TEXT'})),ms=g.messages||[],m0=ms[ms.length-1];if(m0)body=[m0.subject||t.subject||'',m0.date||t.date||'',m0.plaintextBody||m0.snippet||''].join('\n')}catch(e){}
+    docs.push({id:String(t.id),text:String(body).replace(/\s+/g,' ').slice(0,2500)})}
+  const out=await sampleNS(`Each item is one email. Decide if it is a receipt for money the person SPENT (a purchase, ride, ticket, food order, subscription charge). Ignore payslips and wages, refunds, adverts, delivery updates with no price, and repeats of an order already in another item. Reply with ONLY JSON: {"items":[{"id":"...","spent":true,"amount":12.34,"merchant":"short name","date":"YYYY-MM-DD","category":"one of ${MCATS.join(' | ')}"}]}. amount is the total paid in GBP as a number.\nEMAILS:${JSON.stringify(docs)}`,{modelTier:'quick'});
+  const mm=out.text.match(/\{[\s\S]*\}/),j=JSON.parse(mm?mm[0]:out.text);let n=0;
+  for(const it of (j.items||[])){if(!it||it.spent!==true)continue;const amt=+it.amount;if(!(amt>0&&amt<5000))continue;const d=/^\d{4}-\d\d-\d\d$/.test(it.date)&&it.date<=today()?it.date:today(),x={id:uid(),ts:atT(d,'12:00'),amt:Math.round(amt*100)/100,cat:MCATS.includes(it.category)?it.category:'Other',note:String(it.merchant||'Email receipt').slice(0,60),type:'out',auto:'email'},y=ymOf(d);touch(y);mon(y).money.push(x);made.money.push(x.id);n++}
+  return n}
+async function autopilot(force){
+  if(demo||autoBusy||!syncDone)return;autoBusy=true;lastAuto=Date.now();const A=S.auto,made={logs:[],money:[],trips:[],stays:[]},msg=[];let nr=0,touched=false;
+  try{
+    if(mcpNS&&(A.cal||A.phone)&&(force||Date.now()-calAutoAt>15*6e4)){calAutoAt=Date.now();
+      try{let prim=null;if(A.cal||(A.phone&&!A.bridge))prim=await calRange('',addD(today(),-14));
+        if(A.cal&&prim){const n=autoImportCal(prim.filter(e=>!/^LR\b/i.test(e.t)),made);if(n)msg.push(n+' calendar event'+(n===1?'':'s'))}
+        if(A.phone){const bev=A.bridge?await calRange(A.bridge,addD(today(),-7)):prim;const r=applyBridge((bev||[]).filter(e=>/^LR\b/i.test(e.t)),made);if(r)msg.push(r);touched=true}
+        A.calErr=''}catch(e){A.calErr=(e&&e.code)||'error'}}
+    if(A.shifts){const n=autoShifts(made);if(n)msg.push(n+' shift'+(n===1?'':'s'))}
+    if(A.rt){nr=autoRoutines();if(nr)msg.push(nr+' routine'+(nr===1?'':'s')+' ticked')}
+    if(A.mail&&mcpNS&&sampleNS&&(force||A.lastMail!==today())){try{const n=await scanMail(made);touched=true;if(n)msg.push(n+' email receipt'+(n===1?'':'s'));A.mailErr=''}catch(e){A.mailErr=(e&&e.code)||'error';touched=true}}
+  }catch(e){}
+  autoBusy=false;const cnt=made.logs.length+made.money.length+made.trips.length+made.stays.length;
+  for(const k in A.seen)if(Date.now()-A.seen[k]>45*864e5)delete A.seen[k];
+  if(cnt||nr){A.last={at:Date.now(),msg:msg.join(' · ')};if(cnt)A.lastIds=made;checkBadges();const ae=document.activeElement;
+    if(!ov&&!dlgState&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))afterTick(today());else commit();toast('AUTOPILOT · '+msg.join(' · ').toUpperCase())}
+  else{if(force){A.last={at:Date.now(),msg:''};toast('AUTOPILOT · NOTHING NEW')}if(touched||force){commit();if(force)rerender()}}
+}
+function autoUndo(){const I=S.auto.lastIds;if(!I)return;const ids=new Set([...I.logs,...I.money,...I.trips,...I.stays]);
+  for(const y in M){const m=M[y];for(const l of m.logs)if(ids.has(l.id)&&l.auto==='shift')S.auto.skip[l.c+'|'+ymd(new Date(l.s))]=1;const b=m.logs.length+m.money.length+m.trips.length+m.stays.length;m.logs=m.logs.filter(x=>!ids.has(x.id));m.money=m.money.filter(x=>!ids.has(x.id));m.trips=m.trips.filter(x=>!ids.has(x.id));m.stays=m.stays.filter(x=>!ids.has(x.id));if(m.logs.length+m.money.length+m.trips.length+m.stays.length!==b)touch(y)}
+  S.auto.lastIds=null;S.auto.last=null;commit();render();toast('AUTOPILOT RUN UNDONE')}
+let calList=[],calListTried=false;
+async function loadCals(){if(!mcpNS||calListTried)return;calListTried=true;try{const p=pl(await mcpNS.callTool('Google Calendar','list_calendars',{}));calList=(p.calendars||p.items||[]).filter(c=>c&&c.id&&!c.primary).map(c=>({id:String(c.id),n:String(c.summaryOverride||c.summary||c.id)}))}catch(e){}rerender()}
+function autoCard(){const A=S.auto;if(demo||!A.last||!A.last.msg||Date.now()-A.last.at>18*36e5)return '';
+  return `<section class="box"><div class="h2">AUTOPILOT <small>${hm(A.last.at)}</small></div><p style="margin:0">Added by itself: ${esc(A.last.msg)}.</p>${A.lastIds?'<button class="linkbtn" type="button" id="autoUndo">Undo this</button>':''}</section>`}
+const PHONE_ROWS=[['Arrive at a place (one per place)','LR arrive Uni'],['Leave a place','LR leave Uni'],['Sleep Focus turns on','LR bed'],['Sleep Focus turns off','LR wake'],['Wallet: a card is tapped (Transaction)','LR spent [Amount] [Merchant]'],['Time of day, 23:45','LR steps [today\'s steps]']];
+function phoneHelp(){return `<details class="more"><summary>SET UP YOUR IPHONE (ONCE, ABOUT 10 MIN)</summary>
+  <p class="muted">Your phone adds tiny notes to Google Calendar. Life Run reads them each time it opens, then works out your places, journeys, sleep, steps and spending.</p>
+  <ol class="muted" style="padding-left:20px;margin:6px 0"><li>Optional: make a Google calendar called "Life Run" and pick it above, so these notes stay out of your main calendar. Check it shows in the iPhone Calendar app.</li>
+  <li>In Shortcuts, open Automation and add one automation for each row below. Set each one to <b>Run Immediately</b>.</li>
+  <li>Give each one the action <b>Add New Event</b>, on that calendar, with the title shown. Leave the times as they are.</li></ol>
+  <table class="tab"><thead><tr><th>When</th><th>Event title</th></tr></thead><tbody>${PHONE_ROWS.map(r=>`<tr><td style="white-space:normal">${esc(r[0])}</td><td style="white-space:normal;text-align:left">${esc(r[1])}</td></tr>`).join('')}</tbody></table>
+  <p class="muted">Use the place names from the Places list; a new name is added for you. For steps, use Find Health Samples (Steps, today), then Calculate Statistics (Sum), then put the result in the title. Any daily number works the same way: "LR water 6", "LR sleep 7.5". Words in [brackets] are Shortcuts variables. Screen Time can't be read by Shortcuts, so that one stays manual. On Android, an automation app such as MacroDroid can add the same events.</p></details>`}
+function pcSection(){
+  if(!desk||!desk.childProcess)return `<p class="muted" style="margin:12px 0 0">Mac tracking: install Life Run as a desktop app on your Mac, then turn it on from there. It logs which apps and sites you use (uni, projects, YouTube…) without a timer.</p>`;
+  return `<div class="crow" style="justify-content:space-between;flex-wrap:nowrap;margin-top:12px"><span style="flex:1">Track this Mac: the app or site in front, once a minute, while you're active${pcState&&pcState!=='on'?` <span class="muted">(${esc(pcState)})</span>`:''}</span><button class="pill" type="button" id="${pcT?'pcOff':'pcOn'}" aria-pressed="${!!pcT}">${pcT?'ON':'OFF'}</button></div>${pcT?'<p class="muted" style="margin:4px 0 0">Window titles stay on this computer; only times and app names are saved. Keep the app running (turn on the menu bar item below so closing the window only hides it).</p>':''}`}
+function autoBox(){const A=S.auto,row=(k,l,ok=true)=>`<div class="crow" style="justify-content:space-between;flex-wrap:nowrap"><span style="flex:1">${l}</span><button class="pill" type="button" data-auto="${k}" aria-pressed="${!!A[k]&&ok}" ${ok?'':'disabled'}>${A[k]&&ok?'ON':'OFF'}</button></div>`;
+  if(A.phone&&mcpNS)loadCals();
+  return `<section class="box"><div class="h2">AUTOPILOT <small>less typing</small></div><p class="muted" style="margin:0">Life Run fills in what it can by itself whenever it's open. Everything it adds is marked "auto", and you can undo a run.</p>
+  ${row('shifts','Shifts log themselves when they end. Missed one? Tap DIDN\'T WORK on the shift card.')}
+  ${row('rt','Routines tick themselves when you log 10+ minutes of their activity')}
+  ${row('cal','Finished calendar events go into your time log'+(mcpNS?'':' <span class="muted">(open in Claude)</span>'),!!mcpNS)}
+  ${row('mail','Purchase receipts in Gmail go into Money'+(mcpNS&&sampleNS?'':' <span class="muted">(open in Claude)</span>'),!!(mcpNS&&sampleNS))}${A.mail&&A.mailErr?`<p class="err">Gmail didn't answer (${esc(A.mailErr)}). Check the Gmail connector is on.</p>`:''}
+  ${row('phone','Phone automations: places, journeys, sleep, steps and card payments, via Google Calendar',!!mcpNS)}
+  ${A.phone&&mcpNS?`<label class="fld">Calendar your phone writes to<select id="bridgeCal"><option value="">Main calendar</option>${calList.map(c=>`<option value="${esc(c.id)}" ${A.bridge===c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select></label>${phoneHelp()}`:''}
+  ${(A.cal||A.phone)&&A.calErr?`<p class="err">Google Calendar didn't answer (${esc(A.calErr)}).</p>`:''}
+  ${pcSection()}
+  <div class="row3"><button class="btn" type="button" id="autoRun" ${autoBusy?'disabled':''}>${autoBusy?'RUNNING…':'RUN NOW'}</button>${A.lastIds?'<button class="btn alt" type="button" id="autoUndo">UNDO LAST RUN</button>':''}</div>
+  ${A.last?`<p class="muted" style="margin:8px 0 0">Last run ${dLabel(ymd(new Date(A.last.at)))}, ${hm(A.last.at)}: ${esc(A.last.msg||'nothing new')}</p>`:''}
+  <details class="more"><summary>WHICH APPS AND SITES COUNT AS WHAT</summary><p class="muted">For Mac tracking. If an app name or browser tab title contains any of these words (separate them with |), that time counts as the activity. Everything else isn't logged but still adds to Computer time.</p>
+  ${A.rules.map((r,i)=>`<div class="crow"><input type="text" data-rulew="${i}" value="${esc(r[0])}" aria-label="Words"><select data-rulea="${i}" aria-label="Activity" style="flex:0 1 130px">${actOpts(r[1])}</select><button class="pill" type="button" data-ruledel="${i}" aria-label="Delete rule">✕</button></div>`).join('')}<button class="linkbtn" type="button" id="ruleAdd">+ Add a rule</button></details></section>`}
+/* Mac tracking (desktop app with full access) */
+let pcT=null,pcCur=null,pcAcc=0,pcLastCommit=Date.now(),pcState='';
+const BROWSERS={'Google Chrome':'title of active tab of front window','Brave Browser':'title of active tab of front window','Microsoft Edge':'title of active tab of front window','Arc':'title of active tab of front window','Safari':'name of front document'};
+const reEsc=x=>x.replace(/[.*+?^${}()[\]\\]/g,'\\$&');
+function appAct(str){for(const [w,a] of S.auto.rules){const words=String(w||'').split('|').map(x=>x.trim()).filter(Boolean);if(!words.length||!S.acts.some(x=>x.id===a))continue;if(new RegExp('\\b('+words.map(reEsc).join('|')+')','i').test(str))return a}return null}
+async function startPC(){if(!desk||!desk.childProcess||pcT)return;let plat='';try{plat=await desk.os.platform()}catch(e){}
+  if(plat!=='darwin'){pcState='works on a Mac for now';rerender();return}pcState='on';pcT=setInterval(pcTick,60000);pcTick();rerender()}
+function stopPC(){clearInterval(pcT);pcT=null;pcFlush();pcState='';rerender()}
+async function pcTick(){try{
+  const r=await desk.childProcess.exec(`ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000000); exit}'; lsappinfo info -only name "$(lsappinfo front)"`,{timeout:8000});
+  const idle=parseInt(r.stdout.split('\n')[0],10)||0,nm=(r.stdout.match(/"(?:LSDisplayName|name)"\s*=\s*"([^"]+)"/)||[])[1]||'',now=Date.now();
+  if(idle<180&&nm){let key=nm;if(BROWSERS[nm]){try{const t=await desk.childProcess.exec(`osascript -e 'tell application "${nm}" to get ${BROWSERS[nm]}'`,{timeout:4000});if(t.stdout)key=nm+' '+t.stdout.trim()}catch(e){}}
+    pcAcc++;const act=S.run||demo?null:appAct(key);
+    if(act){if(!(pcCur&&pcCur.act===act&&now-pcCur.last<=200000))pcCur={act,s:now-60000,last:now,id:null,apps:{}};pcCur.last=now;pcCur.apps[nm]=(pcCur.apps[nm]||0)+1;if(pcCur.last-pcCur.s>=5*60000)pcUpsert()}}
+  if(now-pcLastCommit>=5*60000)pcFlush();
+}catch(e){pcState='paused: '+String(e&&e.message||e).slice(0,40)}}
+function pcUpsert(){const c=pcCur,top=Object.entries(c.apps).sort((a,b)=>b[1]-a[1])[0][0];let L=null;
+  if(c.id)for(const y in M){L=M[y].logs.find(x=>x.id===c.id);if(L)break}
+  if(!L){const prev=collect('logs',today(),today()).filter(l=>l.auto==='pc'&&l.c===c.act&&c.s-l.e<5*60000&&c.s>=l.s).pop();if(prev){L=prev;c.s=prev.s}else{L={id:uid(),c:c.act,l:'',t:null,s:c.s,e:c.last,auto:'pc'};pushLog(L)}c.id=L.id}
+  L.e=c.last;L.l=top+' (on computer)';touch(ymOf(ymd(new Date(L.s))))}
+function pcFlush(){pcLastCommit=Date.now();if(demo)return;if(pcAcc){if(!S.trackers.some(t=>t.id==='pc'))S.trackers.push({id:'pc',n:'Computer time',type:'num',unit:'h',on:1});const d=today(),y=ymOf(d);touch(y);const T=mon(y).tr[d]||(mon(y).tr[d]={});T.pc=Math.round(((+T.pc||0)+pcAcc/60)*100)/100;pcAcc=0}commit()}
+addEventListener('pagehide',()=>{if(pcT)pcFlush()});
 /* ================= desktop app ================= */
 let deskState=null,hotkeyOn=false;
 async function setupDesktop(){if(!desk)return;try{deskState=desk.install&&desk.install.state?await desk.install.state():null}catch(e){}
-  if(desk.globalShortcut){try{desk.app.dock.setIcon(drawIcon()).catch(()=>{})}catch(e){}try{const p=await desk.permissions.state();if(p&&p.shortcuts==='granted')await enableDesk(true)}catch(e){}}rerender()}
+  if(desk.globalShortcut){try{desk.app.dock.setIcon(drawIcon()).catch(()=>{})}catch(e){}try{const p=await desk.permissions.state();if(p&&p.shortcuts==='granted')await enableDesk(true);if(p&&p['full-access']==='granted'&&S.auto.pc&&!demo)startPC()}catch(e){}}rerender()}
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#1c2547';g.fillRect(0,0,256,256);g.fillStyle='#5cf2c2';g.fillRect(16,16,224,224);g.fillStyle='#12182e';g.fillRect(28,28,200,200);SP.hero.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=BASEPAL[ch];g.fillRect(56+x*12,44+y*12,12,12)}}));return c.toDataURL('image/png')}
 function hotkeyToggle(){if(S.run)stopRun();else startRun(S.lastAct||'study',null,null,0);try{desk.notification.show({body:S.run?'Timer started: '+actOf(S.run.c).n:'Timer stopped and logged'}).catch(()=>{})}catch(e){}}
 async function enableDesk(silent){if(!desk||!desk.globalShortcut)return;
@@ -1029,7 +1155,7 @@ function logSheet(){const e=edit;return `<div class="ov" id="ovBg"><form class="
   ${actOf(e.c).job?`<label class="fld">Pay for this entry (£, blank = work it out)<input type="number" step="0.01" min="0" inputmode="decimal" id="lPay" value="${e.pay!=null?e.pay:''}"></label>`:''}
   <p class="err" id="lErr" hidden></p><div class="row3"><button class="btn" type="submit">SAVE</button><button class="btn alt" type="button" id="cancelSheet">CANCEL</button></div>
   ${e.isNew?'':`<button class="linkbtn" type="button" id="delLog" style="display:block;margin:8px auto 0;color:var(--bad)">Delete entry</button>`}</form></div>`}
-function goSheet(){return `<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Journey"><div class="h2">GOING TO ${esc(placeOf(edit.to).n).toUpperCase()}</div><p class="muted" style="margin:0">How are you getting there?</p><div class="cats">${MODES.map(([k,n])=>`<button class="cbtn" type="button" data-mode="${k}">${esc(n)}</button>`).join('')}</div><button class="linkbtn" type="button" id="cancelSheet" style="display:block;margin:10px auto 0">Cancel</button></div></div>`}
+function goSheet(){return `<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Journey"><div class="h2">GOING TO ${esc(placeOf(edit.to).n).toUpperCase()}</div><p class="muted" style="margin:0">How are you getting there?</p><div class="cats">${MODES.filter(m=>m[0]!=='auto').map(([k,n])=>`<button class="cbtn" type="button" data-mode="${k}">${esc(n)}</button>`).join('')}</div><button class="linkbtn" type="button" id="cancelSheet" style="display:block;margin:10px auto 0">Cancel</button></div></div>`}
 function renderOverlay(){
   const o=$('ovl');
   if(ov==='task')o.innerHTML=taskSheet();
@@ -1092,6 +1218,7 @@ function tick(){
     else c.textContent=clk(el)}
   const tc=$('tripClock');if(S.trip&&tc)tc.textContent=clk(Date.now()-S.trip.s);
   if(r&&hotkeyOn&&Date.now()-lastTray>=60000){lastTray=Date.now();updateTray()}
+  if(Date.now()-lastAuto>=10*6e4)autopilot();
 }
 /* ================= events ================= */
 document.addEventListener('submit',e=>{
@@ -1112,6 +1239,9 @@ document.addEventListener('change',e=>{
   else if(el.id==='setGoal'){S.set.goal=+el.value;commit();render();toast('GOAL SAVED')}
   else if(el.id==='jnote'){const y=ymOf(selDay);touch(y);const c=mon(y).ci[selDay]||(mon(y).ci[selDay]={});const v=el.value.trim().slice(0,600);if(v)c.n=v;else delete c.n;commit();toast('JOURNAL SAVED')}
   else if(el.id==='lCat'&&ov==='log'){edit.c=el.value;edit.l=$('lLabel').value;edit.d=$('lDate').value;edit.s=$('lS').value;edit.e=$('lE').value;renderOverlay()}
+  else if(el.id==='bridgeCal'){S.auto.bridge=el.value;commit();autopilot(true)}
+  else if(ds.rulew!=null){const r=S.auto.rules[+ds.rulew];if(r){r[0]=el.value.trim().slice(0,300);commit();toast('RULE SAVED')}}
+  else if(ds.rulea!=null){const r=S.auto.rules[+ds.rulea];if(r){r[1]=el.value;commit();toast('RULE SAVED')}}
   else if(ds.trn){const v=el.value===''?'':Math.max(0,+el.value);setTr(selDay,ds.trn,v);toast('SAVED')}
   else if(ds.actn){const a=S.acts.find(a=>a.id===ds.actn),v=el.value.trim().slice(0,20);if(a&&v){a.n=v;commit();toast('RENAMED')}else render()}
   else if(ds.actg){const a=S.acts.find(a=>a.id===ds.actg);if(a){a.g=+el.value;commit();render()}}
@@ -1170,6 +1300,9 @@ document.addEventListener('click',e=>{
   else if(ds.jobed){const d=$('dJobs');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}}
   else if(ds.plcdel){S.places=S.places.filter(p=>p.id!==ds.plcdel);commit();render()}
   else if(ds.tron){const t=S.trackers.find(t=>t.id===ds.tron);if(t){t.on=t.on?0:1;commit();render()}}
+  else if(ds.auto){const A=S.auto,k=ds.auto;A[k]=A[k]?0:1;if(k==='mail'&&A[k])A.lastMail='';commit();render();if(A[k]&&['cal','mail','phone','shifts','rt'].includes(k)){calAutoAt=0;autopilot(true)}}
+  else if(ds.unshift){const id=ds.unshift;for(const y in M){const n=M[y].logs.length;M[y].logs=M[y].logs.filter(l=>!(l.c===id&&ymd(new Date(l.s))===selDay));if(M[y].logs.length!==n)touch(y)}S.auto.skip[id+'|'+selDay]=1;commit();render();toast('SHIFT REMOVED')}
+  else if(ds.ruledel!=null){S.auto.rules.splice(+ds.ruledel,1);commit();render()}
   else if(ds.exp)exportData(ds.exp);
   else switch(b.id){
     case 'startOwn':S=DEF();M={};demo=false;fresh=true;commit();render();toast('NEW SAVE FILE · ADD YOUR FIRST QUEST');break;
@@ -1197,6 +1330,11 @@ document.addEventListener('click',e=>{
     case 'kimport':importKaplan($('kpaste').value);break;
     case 'mkJobBtn':{const a=S.acts.find(a=>a.id===$('mkJob').value);if(a){a.job={mode:'hour',rate:0,paid:0,days:[],start:'09:00',end:'17:00',place:''};commit();render();const d=$('dJobs');if(d)d.open=true;toast(a.n.toUpperCase()+' IS NOW A JOB')}break}
     case 'deskOn':enableDesk(false);break;
+    case 'autoRun':calAutoAt=0;autopilot(true).then(()=>{if(tab==='me')rerender()});render();break;
+    case 'autoUndo':autoUndo();break;
+    case 'ruleAdd':S.auto.rules.push(['','proj']);commit();render();break;
+    case 'pcOn':desk.permissions.request(['full-access']).then(st=>{if(st&&st['full-access']==='granted'){S.auto.pc=1;commit();startPC();toast('TRACKING THIS MAC')}else{toast('FULL ACCESS NOT ALLOWED');if(st&&st['full-access']==='denied')desk.permissions.manage().catch(()=>{})}}).catch(()=>toast('FULL ACCESS NOT ALLOWED'));break;
+    case 'pcOff':S.auto.pc=0;commit();stopPC();break;
     case 'deskInstall':desk.install.request().then(r=>{if(r==='installed')deskState='installed';render()}).catch(()=>{});break;
     case 'deskOpen':desk.install.open().catch(()=>{});break;
     case 'gStart':if(game.k==='react')reactWait();else if(game.k==='clash'){game.state='run';clashNext()}else{game.len=3;game.best=0;game.miss=0;memShow()}break;
@@ -1212,7 +1350,7 @@ document.addEventListener('pointermove',e=>{if(tipEl.style.display!=='block')ret
 $('view').addEventListener('scroll',()=>{tipEl.style.display='none'},{passive:true});
 document.addEventListener('keydown',e=>{if(dlgState&&(e.key===' '||e.key==='Enter')){e.preventDefault();advance();return}if(e.key==='Escape'){if(dlgState){endScene();return}if(ov){if(game){clearTimeout(game.tm);clearInterval(game.tm);game=null}ov=null;edit=null;viewer=null;renderOverlay();render()}}if(ov==='game'&&game&&game.k==='react'&&(e.key===' '||e.key==='Enter')&&game.state!=='intro'&&game.state!=='end'){e.preventDefault();reactTap()}});
 setInterval(tick,1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ov&&!dlgState)render();setSong()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ov&&!dlgState)render();setSong();if(!document.hidden&&Date.now()-lastAuto>60000)autopilot()});
 /* ================= demo save file (shown until you start your own; never saved) ================= */
 function makeSample(){
   let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rnd=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
