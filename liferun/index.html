@@ -615,6 +615,51 @@ body.calm .demo .btn{background:#fff;color:#0b0b0f;min-height:42px;font-size:14p
 @media(max-width:380px){.nchip{width:68px}.ch1{font-size:28px}.tri b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){body.calm *,#splash *{animation:none!important;transition:none!important}}
 #hap{position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none}
+/* just talk */
+.sheet.talk{display:flex;flex-direction:column;gap:12px;max-height:92dvh}
+.talk .th h2{margin:0;font:800 26px/1.1 var(--disp);letter-spacing:-.02em}
+.talk .th p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.orb{position:relative;align-self:center;width:96px;height:96px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;margin:6px 0 0;box-shadow:0 12px 34px rgba(255,60,90,.4)}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid #ff5a6f;opacity:0}
+.orb.on{background:linear-gradient(135deg,#ff453a,#ff2d6f)}
+.orb.on i{animation:ripple 1.8s ease-out infinite}.orb.on i+i{animation-delay:.9s}
+@keyframes ripple{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+.orbl{margin:0;text-align:center;font:600 14px var(--text);color:var(--mut)}
+.kbhint{display:flex;gap:12px;align-items:center;background:var(--panel3);border-radius:16px;padding:12px 14px}
+.kbhint .emo{font-size:30px}.kbhint p{margin:0;font-size:14px;color:var(--mut)}.kbhint b{color:var(--ink)}
+.talk .live{margin:0;min-height:1.2em;font:500 15px var(--text);color:var(--acc);text-align:center}
+.talk textarea{width:100%;min-height:120px;resize:vertical;border:0;border-radius:16px;background:var(--panel2);color:var(--ink);font:16px/1.45 var(--text);padding:14px}
+.talk textarea:focus{outline:2px solid var(--acc)}
+.talk .btn.wide{width:100%;min-height:54px;font-size:17px}
+.talk .btn.pri:disabled{opacity:.4}
+.talk .fine{margin:0;font-size:12px;color:var(--mut);text-align:center}
+.row2{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.row2 .btn{min-height:54px}
+.airs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.airs li{display:grid;grid-template-columns:40px minmax(0,1fr) 36px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);animation:rise .4s var(--ease) both}
+.airs li:nth-child(2){animation-delay:.05s}.airs li:nth-child(3){animation-delay:.1s}.airs li:nth-child(4){animation-delay:.15s}.airs li:nth-child(n+5){animation-delay:.2s}
+.airs li .tile{width:40px;height:40px;font-size:20px}
+.airs li b{display:block;font:600 15px var(--text);overflow-wrap:anywhere}
+.airs li small{display:block;font:500 13px var(--text);color:var(--mut);margin-top:1px}
+.airs li.off{opacity:.4}.airs li.off b{text-decoration:line-through}
+.gs{font-style:normal;color:var(--warn)}
+.airm{width:36px;height:36px;border-radius:50%;border:0;background:var(--panel2);color:var(--mut);font:600 15px var(--text)}
+.unc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.unc b{width:100%;font:600 13px var(--text)}
+.unc span{background:var(--panel2);border-radius:10px;padding:4px 9px;color:var(--ink)}
+.think{display:flex;gap:8px;justify-content:center;padding:6px 0}
+.think i{width:12px;height:12px;border-radius:50%;background:var(--grad);animation:bob 1s ease-in-out infinite}
+.think i+i{animation-delay:.15s}.think i+i+i{animation-delay:.3s}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.airs.sk li{animation:none}
+.skel2{display:block;height:12px;border-radius:6px;margin:4px 0;background:linear-gradient(90deg,var(--panel2),var(--panel3),var(--panel2));background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+b.skel2{width:70%;height:14px}small.skel2{width:40%}
+.quote{margin:0;font-size:14px;color:var(--mut);font-style:italic}
+.catch{width:100%;display:flex;align-items:center;gap:12px;margin-top:14px;min-height:64px;border:0;border-radius:20px;padding:10px 14px;background:var(--grad);color:#fff;text-align:left;box-shadow:0 10px 30px rgba(255,60,90,.3)}
+.catch .emo{font-size:30px}
+.catch b{display:block;font:800 18px/1.15 var(--disp)}
+.catch small{display:block;font:500 13px var(--text);opacity:.9}
+#capGo span{display:flex}#capGo .i-a,#capGo.has .i-t{display:none}#capGo.has .i-a{display:flex}
 </style>
 </head>
 <body>
@@ -1606,7 +1651,8 @@ function logSheet(){const e=edit;return `<div class="ov" id="ovBg"><form class="
   <p class="err" id="lErr" hidden></p><div class="row3"><button class="btn" type="submit">SAVE</button><button class="btn alt" type="button" id="cancelSheet">CANCEL</button></div>
   ${e.isNew?'':`<button class="linkbtn" type="button" id="delLog" style="display:block;margin:8px auto 0;color:var(--bad)">Delete entry</button>`}</form></div>`}
 function goSheet(){return `<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Journey"><div class="h2">GOING TO ${esc(placeOf(edit.to).n).toUpperCase()}</div><p class="muted" style="margin:0">How are you getting there?</p><div class="cats">${MODES.filter(m=>m[0]!=='auto').map(([k,n])=>`<button class="cbtn" type="button" data-mode="${k}">${esc(n)}</button>`).join('')}</div><button class="linkbtn" type="button" id="cancelSheet" style="display:block;margin:10px auto 0">Cancel</button></div></div>`}
-function renderOverlay(){try{renderOverlay0()}finally{const o=$('ovl');if(o&&calm())fixCase(o)}}
+let talkWas=false;
+function renderOverlay(){if(talkWas&&ov!=='talk'){if(listening&&dict)dict.stop().catch(()=>{});if(aiCtl){try{aiCtl.abort()}catch(e){}aiCtl=null}}talkWas=ov==='talk';try{renderOverlay0()}finally{const o=$('ovl');if(o&&calm())fixCase(o)}}
 function renderOverlay0(){
   const o=$('ovl');
   if(ov==='task')o.innerHTML=taskSheet();
@@ -1617,6 +1663,7 @@ function renderOverlay0(){
   else if(ov==='view'){const vp=findPh(viewer.a),here=!!(fsOK&&vp&&vp.f);o.innerHTML=`<div class="ov c" id="ovBg"><div class="viewer"><img id="viewImg" src="/_blob/${encodeURIComponent(viewer.a)}" alt="Photo, ${esc(viewer.n)}"><div class="px" style="font-size:9px;margin-bottom:10px">${esc(viewer.n)} · ${hm(viewer.ts)}${vp&&vp.sm&&!here?' · SMALL PREVIEW, FULL PHOTO ON YOUR LAPTOP':''}</div><div class="row3">${here?'<button class="btn" type="button" id="phShow">SHOW IN FOLDER</button>':''}<button class="btn alt" type="button" id="closeOv">CLOSE</button></div></div></div>`;
     if(here)desk.fs.readFile(vp.f,'base64').then(b=>{const i=$('viewImg');if(i&&ov==='view')i.src='data:image/jpeg;base64,'+b}).catch(()=>{})}
   else if(ov==='start')o.innerHTML=`<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Start a timer">${timerBox()}<button class="linkbtn" type="button" id="cancelSheet" style="display:block;margin:6px auto 0">Close</button></div></div>`;
+  else if(ov==='talk')o.innerHTML=talkSheet();
   else if(ov==='where')o.innerHTML=`<div class="ov" id="ovBg"><div class="sheet" role="dialog" aria-label="Where are you">${whereBox()}<button class="linkbtn" type="button" id="cancelSheet" style="display:block;margin:6px auto 0">Close</button></div></div>`;
   else o.innerHTML='';
 }
@@ -1651,10 +1698,127 @@ function saveLog(){
 }
 /* ================= dictation ================= */
 function wireDict(){
-  dict.onFinal(({text})=>{const i=$('addIn');if(i){i.value=(i.value+' '+text).trim();i.focus()}});
-  dict.onPartial(({text})=>{const i=$('addIn');if(i)i.placeholder=text||'Listening…'});
-  dict.onState(({state})=>{listening=state==='listening';const m=$('mic');if(m){m.classList.toggle('on',listening);if(!calm())m.textContent=listening?'STOP':'MIC';else m.setAttribute('aria-label',listening?'Stop listening':'Say it')}});
+  dict.onFinal(({text})=>{if(ov==='talk'){ai.text=(ai.text+' '+text).trim();const t=$('talkIn');if(t)t.value=ai.text;const l=$('talkLive');if(l)l.textContent='';const g=$('talkGo');if(g)g.disabled=!ai.text;return}const i=$('addIn');if(i){i.value=(i.value+' '+text).trim();i.focus()}});
+  dict.onPartial(({text})=>{if(ov==='talk'){const l=$('talkLive');if(l)l.textContent=text;return}const i=$('addIn');if(i)i.placeholder=text||'Listening…'});
+  dict.onState(({state})=>{listening=state==='listening';const m=$('mic');if(m){m.classList.toggle('on',listening);if(!calm())m.textContent=listening?'STOP':'MIC';else m.setAttribute('aria-label',listening?'Stop listening':'Say it')}const o=$('talkMic');if(o){o.classList.toggle('on',listening);o.setAttribute('aria-label',listening?'Stop listening':'Start talking')}const st=$('talkState');if(st)st.textContent=listening?'Listening… tap to stop':'Tap to talk'});
 }
+/* ---------- Just talk: say it all, Claude sorts it into entries ---------- */
+let ai={stage:'input',text:'',items:[],unclear:[],reply:'',err:'',local:false},aiCtl=null;
+const isDump=v=>v.trim().split(/\s+/).length>=7||/,|\.\s|;|\band\b|\bthen\b|\balso\b/i.test(v);
+function openTalk(withMic,text){ai={stage:'input',text:(text||'').trim(),items:[],unclear:[],reply:'',err:'',local:false};ov='talk';
+  if(withMic&&dict&&!listening){dict.start().catch(err=>{if(err&&err.code==='not_granted'){dict=null;renderOverlay()}})}
+  renderOverlay();if(!(withMic&&dict)){const t=$('talkIn');if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}}}
+const AIP=`You turn what a person said about their day into entries for their life-tracking app. They are 19 and live in the UK: UK English, pounds, 24-hour times. "Half 2" means 14:30 unless it is clearly the morning; "a fiver" is 5 pounds, "a tenner" 10. The words were dictated, so expect missing punctuation and misheard words.
+Use CONTEXT: now (date, weekday, time); activities (use ONLY these ids); money categories; routines and open tasks (with ids); trackers (daily numbers); places; and loggedToday (do not log those again).
+Make one item per distinct thing. Item types:
+- log, time spent on an activity: {"type":"log","activity":id,"label":"short label in their words","date":"YYYY-MM-DD","start":"HH:MM"|null,"end":"HH:MM"|null,"minutes":number|null,"guessed":bool}. Give start and end when they said them. With only a duration, give minutes, plus start or end only if they said when. For vague times ("this morning", "after lunch", "earlier") pick sensible times that don't overlap loggedToday and set guessed true. A shift at one of their jobs uses that job's activity id and usual hours if no times are given (guessed true). Never log anything in the future.
+- money: {"type":"money","direction":"out"|"in","amount":number,"category":one of categories,"note":"where or what","date":"YYYY-MM-DD","time":"HH:MM"|null}. Only amounts they said. Shift wages are not money items.
+- task, something to do later: {"type":"task","title":"short, starts with a verb","due":"YYYY-MM-DD"|null,"urgent":bool,"activity":id|null,"minutes":number|null}
+- task_done, they finished one of openTasks: {"type":"task_done","task":id}
+- routine_done: {"type":"routine_done","routine":id,"date":"YYYY-MM-DD"}
+- mood or energy, 1 to 5 (1 awful or empty, 3 okay, 5 great or buzzing): {"type":"mood"|"energy","value":n,"date":"YYYY-MM-DD"}
+- sleep, hours slept last night: {"type":"sleep","hours":number,"date":"YYYY-MM-DD"} (today's date unless they say another night)
+- number, one of trackers: {"type":"number","tracker":id,"value":number,"date":"YYYY-MM-DD"}
+- journal, a feeling, highlight or lesson worth keeping, briefly in their words: {"type":"journal","text":"...","date":"YYYY-MM-DD"}
+- timer, they are starting something right now: {"type":"timer","activity":id,"label":"..."}
+- place, where they are right now: {"type":"place","place":id}
+Resolve "yesterday", "on Monday" and so on from now. Don't invent anything. Put what you can't record in "unclear" as short phrases.
+Reply with ONLY JSON: {"items":[...],"unclear":[...],"reply":"one short, warm sentence summing up what you got, UK English, no emoji"}
+CONTEXT:`;
+function aiCtx(){const t0=today();return {now:{date:t0,weekday:pd(t0).toLocaleDateString('en-GB',{weekday:'long'}),time:hm(Date.now())},
+  activities:S.acts.map(a=>Object.assign({id:a.id,name:a.n,area:S.groups[a.g]||''},a.job?{job:{start:a.job.start,end:a.job.end}}:{})),categories:MCATS,
+  trackers:S.trackers.filter(t=>t.on).map(t=>({id:t.id,name:t.n,unit:t.unit,type:t.type})),routines:S.routines.map(r=>({id:r.id,title:r.title})),
+  openTasks:S.tasks.slice(0,40).map(t=>({id:t.id,title:t.title})),places:S.places.map(p=>({id:p.id,name:p.n})),
+  loggedToday:logsIn(t0,t0).filter(l=>l.e&&l.id!=='run'&&l.id!=='trip').map(l=>({start:hm(l.s),end:hm(l.e),what:l.l}))}}
+function aiNorm(j){const t0=today(),now=Date.now(),out=[];
+  const okD=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&d>=addD(t0,-14)&&d<=addD(t0,90)?d:t0;
+  const okT=x=>{const m=typeof x==='string'&&x.match(/^(\d{1,2}):(\d\d)$/);return m&&+m[1]<24&&+m[2]<60?pad(+m[1])+':'+m[2]:null};
+  const act=(id,l)=>S.acts.some(a=>a.id===id)?id:(guessAct(String(l||''))||'admin'),num=v=>typeof v==='number'?v:parseFloat(v);
+  for(const x of (j&&Array.isArray(j.items)?j.items:[]).slice(0,40)){if(!x||typeof x!=='object')continue;const ty=x.type;
+    if(ty==='log'){const d=okD(x.date),c=act(x.activity,x.label),s=okT(x.start),e=okT(x.end),mn=num(x.minutes)||0;let S0,E0;
+      if(s&&e){S0=atT(d,s);E0=atT(d,e);if(E0<=S0)E0+=864e5}else if(s&&mn){S0=atT(d,s);E0=S0+mn*6e4}else if(e&&mn){E0=atT(d,e);S0=E0-mn*6e4}else if(mn){E0=d===t0?now:atT(d,'12:00')+mn*6e4;S0=E0-mn*6e4}else continue;
+      if(S0>=now)continue;if(E0>now)E0=now;if(E0-S0<6e4||E0-S0>16*36e5)continue;out.push({k:'log',c,l:String(x.label||actOf(c).n).slice(0,80),s:S0,e:E0,g:!!x.guessed||(!s&&!e),loose:!s&&!e&&d===t0})}
+    else if(ty==='money'){const a=Math.round(num(x.amount)*100)/100;if(!(a>0&&a<1e5))continue;const d=okD(x.date),tm=okT(x.time),inc=x.direction==='in',note=String(x.note||'').slice(0,60);
+      out.push({k:'money',amt:a,type:inc?'in':'out',cat:inc?'Income':(MCATS.includes(x.category)?x.category:guessCat(note)),note,ts:d===t0&&!tm?now:atT(d,tm||'12:00')})}
+    else if(ty==='task'){const title=String(x.title||'').trim().slice(0,140);if(!title)continue;out.push({k:'task',title,due:x.due?okD(x.due):t0,pri:!!x.urgent,c:S.acts.some(a=>a.id===x.activity)?x.activity:(guessAct(title)||''),est:Math.max(0,Math.min(600,Math.round(num(x.minutes)||0)))})}
+    else if(ty==='task_done'){const t=S.tasks.find(t=>t.id===x.task);if(t&&!out.some(o=>o.k==='done'&&o.id===t.id))out.push({k:'done',id:t.id,title:t.title})}
+    else if(ty==='routine_done'){const r=S.routines.find(r=>r.id===x.routine);if(r)out.push({k:'rt',id:r.id,title:r.title,d:okD(x.date)})}
+    else if(ty==='mood'||ty==='energy'){const v=Math.round(num(x.value));if(v>=1&&v<=5)out.push({k:ty==='mood'?'m':'e',v,d:okD(x.date)})}
+    else if(ty==='sleep'){const h=Math.round(num(x.hours)*10)/10;if(h>0&&h<=16)out.push({k:'s',v:h,d:okD(x.date)})}
+    else if(ty==='journal'){const t=String(x.text||'').trim().slice(0,600);if(t)out.push({k:'n',v:t,d:okD(x.date)})}
+    else if(ty==='number'){const t=S.trackers.find(t=>t.id===x.tracker&&t.on),v=num(x.value);if(t&&isFinite(v)&&v>=0)out.push({k:'tr',id:t.id,n:t.n,unit:t.unit,yn:t.type==='yn',v:t.type==='yn'?(v?1:0):v,d:okD(x.date)})}
+    else if(ty==='timer'){const c=act(x.activity,x.label);out.push({k:'timer',c,l:String(x.label||actOf(c).n).slice(0,80)})}
+    else if(ty==='place'){if(S.places.some(p=>p.id===x.place))out.push({k:'place',p:x.place})}}
+  /* "an hour at the gym" with no time: stack those back from now, latest-mentioned last */
+  let cur=now;const busy=logsIn(t0,t0).filter(l=>l.e&&l.id!=='run'&&l.id!=='trip');
+  for(let i=out.length-1;i>=0;i--){const o=out[i];if(o.k!=='log'||!o.loose)continue;const len=o.e-o.s;
+    for(let k=0;k<20;k++){const hit=busy.concat(out.filter(x=>x.k==='log'&&!x.loose)).find(l=>l.s<cur&&l.e>cur-len);if(!hit)break;cur=Math.min(cur,hit.s)}
+    o.e=cur;o.s=cur-len;cur=o.s;if(o.s<atT(t0,'00:00'))o.s=atT(t0,'00:00')}
+  for(const o of out)if(o.k==='log'){const m=aiMatch(o);if(m){o.rep=m.id;o.repAuto=!!m.auto}}
+  return out.filter(o=>!(o.k==='log'&&o.rep&&!o.repAuto&&o.dup))}
+/* an entry you already have for the same thing at about the same time */
+function aiMatch(o){const d=ymd(new Date(o.s));for(const l of collect('logs',d,d)){if(l.c!==o.c)continue;const ov=Math.min(l.e,o.e)-Math.max(l.s,o.s);if(ov>0.4*Math.min(l.e-l.s,o.e-o.s)){o.dup=!l.auto;return l}}return null}
+/* no Claude here: split on commas and "and", then read each bit like the one-box does */
+function localSplit(text){const out=[],unc=[],t0=today(),now=Date.now();
+  for(const raw of text.split(/[.;!?]+(?=\s|$)|\n+|,\s*|\s+(?:and then|then|and|also|plus)\s+/i)){const s=raw.trim();if(s.length<2)continue;const p=capParse(s);if(!p)continue;
+    if(p.k==='money')out.push({k:'money',amt:p.amt,type:p.type,cat:p.cat,note:p.note.slice(0,60),ts:now});
+    else if((p.k==='dur'||p.k==='range')&&p.c){let S0,E0;if(p.k==='dur'){E0=now;S0=now-p.min*6e4}else{S0=atT(t0,p.s);E0=Math.min(now,atT(t0,p.e))}if(E0-S0>=6e4)out.push({k:'log',c:p.c,l:p.l.charAt(0).toUpperCase()+p.l.slice(1),s:S0,e:E0,g:p.k==='dur'});else unc.push(s)}
+    else if(p.k==='ci')out.push({k:p.f,v:p.v,d:t0});
+    else if(p.k==='tr'){const t=S.trackers.find(t=>t.id===p.id);out.push({k:'tr',id:p.id,n:p.n,unit:t?t.unit:'',v:p.v,d:t0})}
+    else if(p.k==='start')out.push({k:'timer',c:p.c,l:actOf(p.c).n});
+    else if(p.k==='task'&&s.split(/\s+/).length>=2)out.push({k:'task',title:s.charAt(0).toUpperCase()+s.slice(1),due:t0,pri:/!$/.test(s),c:guessAct(s)||'',est:0});
+    else unc.push(s)}
+  return {items:out,unclear:unc}}
+async function aiSort(){if(listening&&dict){try{await dict.stop()}catch(e){}}const ta=$('talkIn'),text=((ta?ta.value:ai.text)||'').trim();ai.text=text;if(!text)return;
+  if(!sampleNS){const r=localSplit(text);Object.assign(ai,{items:r.items,unclear:r.unclear,reply:'',stage:'review',local:true});renderOverlay();return}
+  ai.stage='busy';ai.err='';renderOverlay();
+  try{aiCtl=new AbortController();const r=await sampleNS(AIP+JSON.stringify(aiCtx())+'\n\nWHAT THEY SAID:\n'+text,{modelTier:'default',signal:aiCtl.signal});
+    if(ov!=='talk')return;const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+    Object.assign(ai,{items:aiNorm(j),unclear:(Array.isArray(j.unclear)?j.unclear:[]).slice(0,6).map(x=>String(x).slice(0,120)),reply:String(j.reply||'').slice(0,200),stage:'review',local:false})}
+  catch(e){if(ov!=='talk'||(e&&e.name==='AbortError'))return;console.warn('talk sort failed',e&&(e.code||e.message));ai.stage='error';ai.err=e&&e.code==='rate_limited'?'Claude is busy right now. Try again in a minute.':e&&e.code==='not_granted'?'Claude isn\'t switched on for this page, so I used the simple sorter.':'Claude couldn\'t sort that one.';
+    if(e&&e.code==='not_granted'){sampleNS=null;const r=localSplit(text);Object.assign(ai,{items:r.items,unclear:r.unclear,stage:'review',local:true})}}
+  renderOverlay()}
+function aiSave(){let n=0,startC=null,placeP=null;
+  for(const it of ai.items){if(it.off)continue;n++;
+    if(it.k==='log'){let done=false;if(it.rep)for(const y in M){const x=M[y].logs.find(x=>x.id===it.rep);if(x){touch(y);if(ymOf(ymd(new Date(it.s)))===y){Object.assign(x,{s:it.s,e:it.e,ok:1});if(!x.auto)x.l=it.l}else x.ok=1;done=true;break}}if(!done)pushLog({c:it.c,l:it.l,s:it.s,e:it.e})}
+    else if(it.k==='money'){const y=ymOf(ymd(new Date(it.ts)));touch(y);mon(y).money.push({id:uid(),ts:it.ts,amt:it.amt,cat:it.cat,note:it.note,type:it.type})}
+    else if(it.k==='task')S.tasks.push({id:uid(),title:it.title,cat:it.c||'',pri:it.pri?1:0,est:it.est||0,due:it.due,notes:'',created:Date.now()});
+    else if(it.k==='done')completeTask(it.id);
+    else if(it.k==='rt'){const r=S.routines.find(r=>r.id===it.id);if(r){r.done=r.done||{};if(!r.done[it.d]){r.done[it.d]=Date.now();addXP(8)}}}
+    else if(it.k==='m'||it.k==='e'||it.k==='s'||it.k==='n'){const y=ymOf(it.d);touch(y);const c=mon(y).ci[it.d]||(mon(y).ci[it.d]={});c[it.k]=it.k==='n'?((c.n?c.n+' ':'')+it.v).slice(0,600):it.v}
+    else if(it.k==='tr'){const y=ymOf(it.d);touch(y);const T=mon(y).tr[it.d]||(mon(y).tr[it.d]={});T[it.id]=it.v}
+    else if(it.k==='timer')startC=it;else if(it.k==='place')placeP=it.p}
+  ov=null;renderOverlay();checkBadges();commit();if(placeP)setHere(placeP);if(startC)startRun(startC.c,startC.l,null,0);render();haptic();toast(n?`Saved ${n} thing${n===1?'':'s'}`:'Nothing saved')}
+function aiRow(it,i){const t0=today(),dw=d=>d===t0?'today':d===addD(t0,-1)?'yesterday':dLabel(d),T=(e,c)=>`<span class="tile" style="--tc:${c}" aria-hidden="true">${e}</span>`;let tl,main,sub;
+  if(it.k==='log'){tl=tile(it.c);main=esc(it.l);sub=`${hm(it.s)}–${hm(it.e)} · ${dur((it.e-it.s)/6e4)}${ymd(new Date(it.s))===t0?'':' · '+dw(ymd(new Date(it.s)))}${it.rep?' · confirms autopilot':it.g?' · <i class="gs">time guessed</i>':''}`}
+  else if(it.k==='money'){tl=T(it.type==='in'?'💷':(MCE[it.cat]||'💳'),'var(--c3)');main=`${it.type==='in'?'+':'−'}${gbp(it.amt)}${it.note?' · '+esc(it.note):''}`;sub=`${esc(it.cat)} · ${dw(ymd(new Date(it.ts)))}`}
+  else if(it.k==='task'){tl=T('📝','var(--c0)');main=esc(it.title);sub=`To do · ${dw(it.due)}${it.pri?' · urgent':''}${it.est?' · '+dur(it.est):''}`}
+  else if(it.k==='done'){tl=T('✅','var(--good)');main=esc(it.title);sub='Tick off'}
+  else if(it.k==='rt'){tl=T('🔁','var(--good)');main=esc(it.title);sub='Routine done · '+dw(it.d)}
+  else if(it.k==='m'){tl=T(MOODE[it.v-1][0],'var(--c4)');main='Mood: '+MOODE[it.v-1][1];sub=dw(it.d)}
+  else if(it.k==='e'){tl=T(ENE[it.v-1][0],'var(--c3)');main='Energy: '+ENE[it.v-1][1];sub=dw(it.d)}
+  else if(it.k==='s'){tl=T('😴','var(--c7)');main=`Slept ${it.v}h`;sub='last night'}
+  else if(it.k==='n'){tl=T('📓','var(--c5)');main='“'+esc(it.v)+'”';sub='Journal · '+dw(it.d)}
+  else if(it.k==='tr'){tl=T('📈','var(--c0)');main=`${esc(it.n)}: ${it.yn?(it.v?'yes':'no'):Number(it.v).toLocaleString('en-GB')}${it.yn?'':' '+esc(it.unit||'')}`;sub=dw(it.d)}
+  else if(it.k==='timer'){tl=tile(it.c);main='Start timer: '+esc(it.l);sub='starts when you save'}
+  else if(it.k==='place'){tl=T('📍','var(--c6)');main='You\'re at '+esc(placeOf(it.p).n);sub='now'}
+  return `<li class="${it.off?'off':''}">${tl}<div><b>${main}</b><small>${sub}</small></div><button type="button" class="airm" data-airm="${i}" aria-label="${it.off?'Keep':'Remove'} this">${it.off?'↺':'✕'}</button></li>`}
+function talkSheet(){const s=ai.stage,mic=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${IC.mic}</svg>`;let body;
+  if(s==='input')body=`<div class="th"><h2>Just talk</h2><p>Say it all in one go. Claude sorts it into time, money, tasks and how you feel.</p></div>
+    ${dict?`<button class="orb ${listening?'on':''}" id="talkMic" type="button" aria-label="${listening?'Stop listening':'Start talking'}"><i></i><i></i>${mic}</button><p class="orbl" id="talkState">${listening?'Listening… tap to stop':'Tap to talk'}</p>`
+      :`<div class="kbhint"><span class="emo">🎙️</span><p><b>Tap the mic on your keyboard</b> and talk. On iPhone it's bottom right, or bottom left on some keyboards.</p></div>`}
+    <p class="live" id="talkLive" aria-live="polite"></p>
+    <textarea id="talkIn" rows="5" maxlength="2000" placeholder="Kaplan this morning, then uni 2 till 4. Spent £4.50 at Pret. Gym for an hour. Feeling good, slept about 7 hours. Need to email my tutor tomorrow." aria-label="What you did">${esc(ai.text)}</textarea>
+    <button class="btn pri wide" type="button" id="talkGo" ${ai.text?'':'disabled'}>✨ Sort it out</button>
+    <p class="fine">${sampleNS?'What you say goes to Claude to be sorted. Nothing is saved until you tap Save.':'Claude isn\'t available here, so a simpler sorter splits it up. Nothing is saved until you tap Save.'}</p>`;
+  else if(s==='busy')body=`<div class="th"><h2>Sorting it out</h2><p>Reading what you said…</p></div><div class="think" aria-hidden="true"><i></i><i></i><i></i></div><ul class="airs sk">${'<li><span class="tile"></span><div><b class="skel2"></b><small class="skel2"></small></div></li>'.repeat(3)}</ul><p class="quote">“${esc(ai.text.slice(0,240))}${ai.text.length>240?'…':''}”</p>`;
+  else if(s==='error')body=`<div class="empt">${art('time')}<b>That didn't work</b><span>${esc(ai.err)}</span></div><div class="row2"><button class="btn alt" type="button" id="talkLocal">Use simple sorter</button><button class="btn pri" type="button" id="talkGo">Try again</button></div>`;
+  else{const on=ai.items.filter(x=>!x.off).length;body=`<div class="th"><h2>${ai.items.length?'Here\'s what I got':'Nothing to save'}</h2><p>${esc(ai.reply||(ai.items.length?'Tap ✕ on anything that\'s wrong.':'I couldn\'t find anything to record in that.'))}</p></div>
+    ${ai.items.length?`<ul class="airs">${ai.items.map(aiRow).join('')}</ul>`:''}
+    ${ai.unclear.length?`<div class="unc"><b>Didn't catch</b>${ai.unclear.map(u=>`<span>${esc(u)}</span>`).join('')}</div>`:''}
+    <div class="row2"><button class="btn alt" type="button" id="talkEdit">Edit</button><button class="btn pri" type="button" id="talkSave" ${on?'':'disabled'}>Save ${on||''} ${on===1?'thing':'things'}</button></div>
+    ${ai.local?'<p class="fine">Sorted on this device without Claude, so it only catches simple phrases.</p>':''}`}
+  return `<div class="ov" id="ovBg"><div class="sheet talk" role="dialog" aria-label="Just talk">${body}</div></div>`}
 /* ================= CALM MODE: Today, Stats (glance + week), one-box capture ================= */
 const calm=()=>S.set.ui!=='game';
 /* ---------- v4 design layer ---------- */
@@ -1695,9 +1859,10 @@ function art(k){const g=`<defs><linearGradient id="ag${k}" x1="0" y1="0" x2="1" 
   return `<svg viewBox="0 0 120 96" aria-hidden="true">${g}${A[k]||A.chart}</svg>`}
 const empt=(k,b,s)=>`<div class="empt">${art(k)}<b>${b}</b><span>${s}</span></div>`;
 function renderDock(){const d=$('dock');if(!d)return;if(!calm()){d.innerHTML='';d.dataset.h='';return}const pt=parentTab(tab);
-  const h=`<div class="cdock">${pt==='day'&&tab==='day'?`<form class="cap" id="capForm"><label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Add anything</span><input id="addIn" placeholder="gym 45m, £4.50 Pret, uni 2-4…" maxlength="140" autocomplete="off" enterkeyhint="done">${dict?`<button type="button" id="mic" class="${listening?'on':''}" aria-label="${listening?'Stop listening':'Say it'}">${ico('mic','',18)}</button>`:''}</label><button type="submit" aria-label="Add">${ico('plus','',22,2.6)}</button></form>`:''}
+  const h=`<div class="cdock">${pt==='day'&&tab==='day'?`<form class="cap" id="capForm"><label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Add anything</span><input id="addIn" placeholder="Type, or tap 🎙️ and just talk" maxlength="400" autocomplete="off" enterkeyhint="done"></label><button type="submit" id="capGo" aria-label="Just talk"><span class="i-t">${ico('mic','',22,2.2)}</span><span class="i-a">${ico('plus','',22,2.6)}</span></button></form>`:''}
   <nav class="ctabs" aria-label="Sections">${[['day','Today','day'],['cstats','Stats','bars'],['me','You','me']].map(([k,n,i])=>`<button type="button" data-tab="${k}" aria-current="${pt===k}">${ico(i,'',24,1.9)}${n}</button>`).join('')}</nav></div>`;
-  if(d.dataset.h===h)return;const old=$('addIn'),val=old?old.value:'',foc=old&&document.activeElement===old;d.innerHTML=h;d.dataset.h=h;const ni=$('addIn');if(ni&&val){ni.value=val}if(ni&&foc)ni.focus()}
+  if(d.dataset.h===h)return;const old=$('addIn'),val=old?old.value:'',foc=old&&document.activeElement===old;d.innerHTML=h;d.dataset.h=h;const ni=$('addIn');if(ni&&val){ni.value=val}if(ni&&foc)ni.focus();syncCap()}
+function syncCap(){const i=$('addIn'),b=$('capGo');if(!i||!b)return;const has=!!i.value.trim();b.classList.toggle('has',has);b.setAttribute('aria-label',has?'Add':'Just talk')}
 function weekStrip(){const ws=weekStart(),t0=today(),A=agg(ws,addD(ws,6));
   return `<nav class="cdays" aria-label="Pick a day"><button type="button" class="wa" data-wk="-1" aria-label="Previous week">‹</button>${WD.map((n,i)=>{const d=addD(ws,i),has=(A.days[d]||{tot:0}).tot>=30;return `<button type="button" data-day="${d}" class="${d===t0?'today':''}" aria-selected="${d===selDay}" aria-label="${fullDate(d)}">${n[0]+n.slice(1,3).toLowerCase()}<b>${pd(d).getDate()}</b>${has&&d!==selDay?'<i></i>':''}</button>`}).join('')}<button type="button" class="wa" data-wk="1" aria-label="Next week">›</button></nav>`}
 /* the day dial: 24h ring of today's blocks */
@@ -1724,7 +1889,8 @@ function nowCard(ds){const t0=today(),isT=ds===t0,r=isT&&S.run,t=isT&&S.trip,D=a
     const nl=nx?`<p class="nsub"><span class="emo">📅</span>Next <b>${esc(nx.t)}</b> ${hm(nx.s)}${nx.leave?` · <span class="leave">leave by ${hm(nx.leave)}</span>`:''}</p>`:mcpNS&&!cc?`<p class="nsub"><span class="emo">📅</span><span class="skel" aria-label="Loading calendar"></span></p>`:cc&&cc.err?`<p class="nsub"><span class="emo">📅</span>Calendar didn't load <button class="nlink" type="button" data-calre="${t0}">Retry</button></p>`:'';
     const h=S.here,wl=t?'':`<p class="nsub"><span class="emo">📍</span>${h?`At <b>${esc(placeOf(h.p).n)}</b> since ${hm(h.since)}`:'Where are you?'} <button class="nlink" type="button" id="whereBtn">${h?'Moving?':'Set place'}</button></p>`;
     if(nl||wl)info=`<div class="ninfo">${nl}${wl}</div>`}
-  return `<section class="now ${r||t?'live':''}" style="--glow:${glow}" aria-label="${isT?'Now':'Day dial'}">${dayDial(ds,center)}${acts}${info}</section>`}
+  const cu=isT?`<button class="catch" type="button" id="catchUp"><span class="emo">🎙️</span><span><b>Catch me up</b><small>Say what you did. Claude logs it all.</small></span></button>`:'';
+  return `<section class="now ${r||t?'live':''}" style="--glow:${glow}" aria-label="${isT?'Now':'Day dial'}">${dayDial(ds,center)}${acts}${cu}${info}</section>`}
 function checkCards(C){if(demo)return '';if(!C.length){const any=collect('logs',today(),today()).some(l=>l.auto&&l.ok);return any?`<div class="allok"><span class="emo">✅</span><div>All caught up<small>Everything autopilot added today is confirmed.</small></div></div>`:''}
   const show=chkAll?C:C.slice(0,2);
   return `<div class="clbl"><span>Did this happen?</span>${C.length>1?`<button type="button" id="okAll">All correct</button>`:''}</div>${show.map(c=>{const x=c.x,src=SRCIC[x.auto]||['','Added automatically'],d=ymd(new Date(c.ts)),dl=d===today()?'':' '+(d===addD(today(),-1)?'yesterday':dLabel(d));
@@ -1942,7 +2108,9 @@ function tick(){
 /* ================= events ================= */
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='capForm'){quickAdd($('addIn').value);const n=$('addIn');if(n){n.value='';n.focus()}}
+  if(f.id==='capForm'){const n=$('addIn'),v=n?n.value.trim():'';if(!v){openTalk(true);return}
+    if(sampleNS&&isDump(v)){const p=capParse(v);if(p&&p.k==='task'){n.value='';syncCap();openTalk(false,v);aiSort();return}}
+    quickAdd(v);if(n){n.value='';n.focus()}syncCap()}
   else if(f.id==='addForm'){addTask($('addIn').value,tab==='list'?'':selDay);const n=$('addIn');if(n)n.focus()}
   else if(f.id==='taskForm')saveSheet();
   else if(f.id==='logForm')saveLog();
@@ -1952,7 +2120,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='newPlace'){const n=$('npName').value.trim();if(!n)return;S.places.push({id:uid(),n:n.slice(0,24)});commit();render();toast('PLACE ADDED')}
   else if(f.id==='newTr'){const n=$('ntName').value.trim();if(!n)return;S.trackers.push({id:uid(),n:n.slice(0,20),type:$('ntType').value,unit:$('ntUnit').value.trim().slice(0,10),on:1});commit();render();toast('NUMBER ADDED')}
 });
-document.addEventListener('input',e=>{if(e.target.id==='listQ'){listQ=e.target.value;const pos=e.target.selectionStart;render();const n=$('listQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+document.addEventListener('input',e=>{if(e.target.id==='talkIn'){ai.text=e.target.value;const g=$('talkGo');if(g)g.disabled=!ai.text.trim();return}if(e.target.id==='addIn'){syncCap();return}if(e.target.id==='listQ'){listQ=e.target.value;const pos=e.target.selectionStart;render();const n=$('listQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 document.addEventListener('change',e=>{
   const el=e.target,ds=el.dataset||{};
   if(el.id==='setName'){S.set.name=el.value.trim().slice(0,12)||'Player';commit();render();toast('NAME SAVED')}
@@ -2037,7 +2205,14 @@ document.addEventListener('click',e=>{
   else if(ds.gap){const [c,s0,e0]=ds.gap.split('|');pushLog({c,l:actOf(c).n,s:+s0,e:+e0});checkBadges();commit();render();toast('Logged '+dur((+e0-+s0)/6e4)+' · '+actOf(c).n)}
   else if(ds.gapx){const [s0,e0]=ds.gapx.split('|');edit={id:null,isNew:true,l:'',c:'admin',d:ymd(new Date(+s0)),s:hm(+s0),e:hm(+e0)};ov='log';renderOverlay()}
   else if(ds.cwk!=null){cwk=+ds.cwk;render()}
+  else if(ds.airm!=null){const it=ai.items[+ds.airm];if(it){it.off=!it.off;renderOverlay()}}
   else switch(b.id){
+    case 'catchUp':openTalk(true);break;
+    case 'talkMic':if(!dict)break;if(listening){dict.stop().catch(()=>{})}else{dict.start().catch(err=>{if(err&&err.code==='not_granted'){dict=null;renderOverlay()}})}break;
+    case 'talkGo':aiSort();break;
+    case 'talkLocal':{const r=localSplit(ai.text);Object.assign(ai,{items:r.items,unclear:r.unclear,reply:'',stage:'review',local:true});renderOverlay();break}
+    case 'talkSave':aiSave();break;
+    case 'talkEdit':ai.stage='input';renderOverlay();{const t=$('talkIn');if(t)t.focus({preventScroll:true})}break;
     case 'startOwn':S=DEF();M={};demo=false;fresh=true;if(calm())tab='day';commit();render();toast('NEW SAVE FILE · ADD YOUR FIRST QUEST');break;
     case 'snd':S.set.sound=!S.set.sound;commit();renderHud();sfx.tap();break;
     case 'mus':case 'musSet':S.set.music=!S.set.music;commit();render();break;
@@ -2050,7 +2225,7 @@ document.addEventListener('click',e=>{
     case 'uiToggle':S.set.ui=calm()?'game':'calm';commit();if(!calm()&&tab==='cstats')tab='stats';render();$('view').scrollTop=0;break;
     case 'dropRun':S.run=null;commit();render();updateTray();toast('TIMER DISCARDED');break;
     case 'arrive':endTrip();break;
-    case 'mic':if(!dict)break;if(listening){dict.stop().catch(()=>{})}else{dict.start().catch(err=>{if(err&&err.code==='not_granted'){dict=null;render()}})}break;
+    case 'mic':if(!dict)break;if(calm()){const i=$('addIn'),v=i?i.value:'';if(i)i.value='';syncCap();openTalk(true,v);break}if(listening){dict.stop().catch(()=>{})}else{dict.start().catch(err=>{if(err&&err.code==='not_granted'){dict=null;render()}})}break;
     case 'newRt':openRoutine(null);break;
     case 'newLog':openLog(null);break;
     case 'cancelSheet':case 'closeOv':ov=null;edit=null;viewer=null;renderOverlay();break;
